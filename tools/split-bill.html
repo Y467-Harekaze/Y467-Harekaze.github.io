@@ -1210,8 +1210,7 @@
                         : state.people.slice(0, 1).map(function (p) { return p.id; })
                 });
                 save();
-                renderItems();
-                renderResult();
+                renderAll();
             }
 
             function removePerson(id) {
@@ -1234,7 +1233,7 @@
                     coins: {}
                 });
                 save();
-                renderCashPays();
+                renderAll();
             }
 
             // === 事件綁定 ===
@@ -1243,14 +1242,12 @@
                 $('#sb-currency').on('change', function () {
                     state.currency = $(this).val();
                     save();
-                    renderItems();
-                    renderCashPays();
-                    renderResult();
+                    renderAll();
                 });
                 $('#sb-service').on('input change', function () {
                     state.serviceCharge = $(this).val();
                     recompute();
-                    renderCashPays();
+                    renderAll();
                 });
                 $('#sb-title').on('input change', function () {
                     state.title = $(this).val();
@@ -1281,7 +1278,7 @@
                         save();
                         // renderPeople() rebuilds #sb-people (destroying this input element),
                         // so remember the caret to restore focus without disturbing the user.
-                        renderPeople();
+                        renderAll();
                         // Update the display name inline instead of rebuilding #sb-people.
                         var display = $('#sb-people [data-person-display="' + person.id + '"]');
                         if (display.length) {
@@ -1296,9 +1293,7 @@
                             $field[0].focus();
                             try { $field[0].setSelectionRange(caret, caret); } catch (e) { }
                         }
-                        renderItems();
-                        renderCashPays();
-                        renderResult();
+                        renderAll();
                     })
                     .on('change', '[data-person-nocash]', function () {
                         var person = personById($(this).data('person-nocash'));
@@ -1315,16 +1310,14 @@
                             .toggle(person.noCash)
                             .prop('hidden', !person.noCash);
                         save();
-                        renderPeople();
-                        renderCashPays();
-                        renderResult();
+                        renderAll();
                     })
                     .on('change', '[data-person-designated]', function () {
                         var person = personById($(this).data('person-designated'));
                         if (!person) return;
                         person.designatedPayer = $(this).val();
                         save();
-                        renderResult();
+                        renderAll();
                     })
                     .on('change', '[data-person-main]', function () {
                         var person = personById($(this).data('person-main'));
@@ -1333,8 +1326,7 @@
                         state.people.forEach(function (p) { p.isMainPayer = (p.id === person.id); });
                         person.isMainPayer = true;
                         save();
-                        renderPeople();
-                        renderResult();
+                        renderAll();
                     })
                     .on('click', '[data-remove-person]', function () {
                         var id = $(this).data('remove-person');
@@ -1360,8 +1352,7 @@
                         people: state.people.map(function (p) { return p.id; })
                     });
                     save();
-                    renderItems();
-                    renderResult();
+                    renderAll();
                 });
 
                 // 消費項目事件
@@ -1400,8 +1391,7 @@
                         if (this.checked && at === -1) item.people.push(personId);
                         if (!this.checked && at !== -1) item.people.splice(at, 1);
                         recompute();
-                        renderItems();
-                        renderCashPays();
+                        renderAll();
                     })
                     .on('click', '[data-toggle-all]', function () {
                         var item = findById(state.items, $(this).data('toggle-all'));
@@ -1409,15 +1399,13 @@
                         var all = state.people.map(function (p) { return p.id; });
                         item.people = (item.people || []).length === all.length ? [all[0]] : all;
                         save();
-                        renderItems();
-                        renderCashPays();
+                        renderAll();
                     })
                     .on('click', '[data-remove-item]', function () {
                         var id = $(this).data('remove-item');
                         state.items = state.items.filter(function (i) { return i.id !== id; });
                         save();
-                        renderItems();
-                        renderCashPays();
+                        renderAll();
                     });
 
                 // 現金支付事件
@@ -1429,8 +1417,7 @@
                         if (!cp) return;
                         cp.personId = $(this).val();
                         save();
-                        renderCashPays();
-                        renderResult();
+                        renderAll();
                     })
                     .on('input', '[data-cp-denom]', function () {
                         var cp = findById(state.cashPays, $(this).data('cp-denom'));
@@ -1456,7 +1443,7 @@
                         $('[data-cp-total="' + cp.id + '"]').html(fmtDisplay(t) + '（已付） · 應付 ' + fmtDisplay(owed + et));
                         var row = $(this).closest('.denom-row');
                         row.find('.denom-value').html(val ? centsToDisplay(val * denom) : '');
-                        renderResult();
+                        renderAll();
                     })
                     .on('click', '.sb-btn-inc', function () {
                         var cp = findById(state.cashPays, $(this).data('cp'));
@@ -1485,15 +1472,14 @@
                         var epay = epayTransferCents();
                         var et = epay[p.id] || 0;
                         $('[data-cp-total="' + cp.id + '"]').html(fmtDisplay(total) + '（已付） · 應付 ' + fmtDisplay(owed + et));
-                        renderResult();
+                        renderAll();
                         row.find('.sb-denom-input').focus();
                     })
                     .on('click', '[data-remove-cp]', function () {
                         var id = $(this).data('remove-cp');
                         state.cashPays = state.cashPays.filter(function (cp) { return cp.id !== id; });
                         save();
-                        renderCashPays();
-                        renderResult();
+                        renderAll();
                     });
 
                 // 複製
