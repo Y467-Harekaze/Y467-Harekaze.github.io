@@ -258,7 +258,13 @@
                             <div class="sb-page" data-page="0">
                                 <div class="card shadow border-0 rounded-4 mb-3">
                                     <div class="card-body">
-                                        <h2 class="h6 mb-2">基本設定</h2>
+                                        <div class="d-flex justify-content-between align-items-center mb-3">
+                                            <h2 class="h6 mb-2">基本設定</h2>
+                                            <div>
+                                                <button type="button"
+                                                    class="btn btn-sm btn-outline-dark sb-reset">重置</button>
+                                            </div>
+                                        </div>
                                         <div class="row g-2 align-items-end">
                                             <div class="col-6 col-md-3">
                                                 <label class="form-label form-label-small" for="sb-currency">貨幣</label>
@@ -356,8 +362,8 @@
                                             <div>
                                                 <button type="button" class="btn btn-sm btn-outline-secondary me-2"
                                                     id="sb-copy"><i class="bi bi-clipboard"></i> 複製結果</button>
-                                                <button type="button" class="btn btn-sm btn-outline-dark"
-                                                    id="sb-reset">重置</button>
+                                                <button type="button"
+                                                    class="btn btn-sm btn-outline-dark sb-reset">重置</button>
                                             </div>
                                         </div>
                                         <div id="sb-totals" class="sb-muted text-muted mb-3"></div>
@@ -1504,7 +1510,7 @@
                 });
 
                 // 重置
-                $('#sb-reset').on('click', function () {
+                $('.sb-reset').on('click', function () {
                     if (!confirm('確定清空所有資料？')) return;
                     try { localStorage.removeItem(STORAGE_KEY); } catch (e) { }
                     state = freshState();
