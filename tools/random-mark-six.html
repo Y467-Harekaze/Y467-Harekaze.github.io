@@ -113,6 +113,10 @@
     <!-- random-mark-six.html -->
     <script>
         function get_random_num() {
+
+            return Math.floor(Math.random() * 49);
+        }
+        function get_random_array() {
             let number = [];
             for (var num = 0; num < 49; num++) {
                 number.push(num + 1);
@@ -122,8 +126,8 @@
             let randomB;
             let temp;
             for (let count = 0; count < 200000; count++) {
-                randomA = Math.floor(Math.random() * 49);
-                randomB = Math.floor(Math.random() * 49);
+                randomA = get_random_num();
+                randomB = get_random_num();
 
                 //swap
                 [number[randomB], number[randomA]] = [number[randomA], number[randomB]];
@@ -142,7 +146,7 @@
             return numbers;
         }
         function run() {
-            let numbers = get_random_num();
+            let numbers = get_random_array();
             for (let num = 0; num < 7; num++) {
                 $('#' + num).html(numbers[num]);
             }
