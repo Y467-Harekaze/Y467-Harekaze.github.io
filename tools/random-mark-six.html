@@ -74,13 +74,13 @@
                                     <div class="col-lg-12">
                                         <div>
                                             <button class="btn btn-primary" onclick="run();">重新選擇</button><br />
-                                            第 一 個選出的號碼是 <span id="1"></span><br />
-                                            第 二 個選出的號碼是 <span id="2"></span><br />
-                                            第 三 個選出的號碼是 <span id="3"></span><br />
-                                            第 四 個選出的號碼是 <span id="4"></span><br />
-                                            第 五 個選出的號碼是 <span id="5"></span><br />
-                                            第 六 個選出的號碼是 <span id="6"></span><br />
-                                            而 最後 的特別號碼是 <span id="7"></span>
+                                            第 一 個選出的號碼是 <span id="0"></span><br />
+                                            第 二 個選出的號碼是 <span id="1"></span><br />
+                                            第 三 個選出的號碼是 <span id="2"></span><br />
+                                            第 四 個選出的號碼是 <span id="3"></span><br />
+                                            第 五 個選出的號碼是 <span id="4"></span><br />
+                                            第 六 個選出的號碼是 <span id="5"></span><br />
+                                            而 最後 的特別號碼是 <span id="6"></span>
                                         </div>
                                     </div>
                                 </div>
@@ -112,25 +112,39 @@
 
     <!-- random-mark-six.html -->
     <script>
-        function run() {
+        function get_random_num() {
             let number = [];
-            for (var num = 1; num <= 49; num++) {
-                number[num] = num;
+            for (var num = 0; num < 49; num++) {
+                number.push(num + 1);
             }
 
             let randomA;
             let randomB;
             let temp;
-            for (let count = 1; count <= 200000; count++) {
-                randomA = Math.floor(Math.random() * 49) + 1;
-                randomB = Math.floor(Math.random() * 49) + 1;
+            for (let count = 0; count < 200000; count++) {
+                randomA = Math.floor(Math.random() * 49);
+                randomB = Math.floor(Math.random() * 49);
 
                 //swap
                 [number[randomB], number[randomA]] = [number[randomA], number[randomB]];
             }
 
-            for (let num = 1; num <= 7; num++) {
-                $('#' + num).html(number[num]);
+            numbers = [];
+            for (let num = 0; num < 6; num++) {
+                numbers.push(number[num]);
+            }
+            numbers.sort(function (a, b) {
+                return a - b;
+            });//sort int
+
+            numbers.push(number[6]);
+
+            return numbers;
+        }
+        function run() {
+            let numbers = get_random_num();
+            for (let num = 0; num < 7; num++) {
+                $('#' + num).html(numbers[num]);
             }
         }
         run();
