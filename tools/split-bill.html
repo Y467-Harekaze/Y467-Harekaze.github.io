@@ -675,7 +675,7 @@
                 return transfers;
             }
 
-            // 每人實際支付的現金金額
+            // 每位付款人實際支付的現金金額（包含其所有現金支付記錄；即便後來被設為無現金，其已支付的現金仍予以計算）
             function cashPaidCents() {
                 var paid = {};
                 state.people.forEach(function (p) { paid[p.id] = 0; });
@@ -759,7 +759,7 @@
                         '<button type="button" class="btn btn-sm btn-outline-danger sb-icon-btn" ' +
                         'data-remove-person="' + person.id + '" title="移除"><i class="bi bi-trash"></i></button>' +
                         '</div>' +
-                        '<div class="d-flex align-items-center small mb-2">' +
+                        '<div class="d-flex align-items-center small mb-2" data-person-display="' + person.id + '">' +
                         escapeHtml(displayName(person)) + noCashBadge + mainBadge +
                         '</div>';
                     // 無現金者指定由誰代付現金（預設為主付款人／代表）
@@ -886,7 +886,7 @@
                         '<div class="sb-denom-group"><label>紙幣</label>' + noteRows + '</div>' +
                         '</div>' +
                         '<div class="col-md-6">' +
-                        '<div class="sb-denom-group"><label>硬幣 <span class="text-muted small">(不可轉給他人)</span></label>' + coinRows + '</div>' +
+                        '<div class="sb-denom-group"><label>硬幣</label>' + coinRows + '</div>' +
                         '</div>' +
                         '</div>' +
                         '<div class="text-end small fw-bold" data-cp-total="' + cp.id + '">' +
@@ -897,7 +897,7 @@
                             var p = personById(cp.personId);
                             var owed = (p ? owedCents()[p.id] : 0);
                             var epay = epayTransferCents();
-                            var et = epay[person.id] || 0;
+                            var et = epay[p.id] || 0;
                             return fmtDisplay(t) + '（已付） · 應付 ' + fmtDisplay(owed + et);
                         })() +
                         '</div>' +
@@ -1264,9 +1264,27 @@
                     .on('input change', '[data-person-name]', function () {
                         var person = personById($(this).data('person-name'));
                         if (!person) return;
-                        person.name = $(this).val();
+                        var name = $(this).val();
+                        var caret = this.selectionStart != null ? this.selectionStart : name.length;
+                        person.name = name;
                         save();
+                        // renderPeople() rebuilds #sb-people (destroying this input element),
+                        // so remember the caret to restore focus without disturbing the user.
                         renderPeople();
+                        // Update the display name inline instead of rebuilding #sb-people.
+                        var display = $('#sb-people [data-person-display="' + person.id + '"]');
+                        if (display.length) {
+                            var mainBadge = person.isMainPayer ? ' <span class="badge sb-badge-main bg-primary">主付款人</span>' : '';
+                            var noCashBadge = person.noCash ? ' <span class="badge sb-badge-main bg-warning">無現金</span>' : '';
+                            display.html(escapeHtml(displayName(person)) + noCashBadge + mainBadge);
+                        }
+                        // Re-focus this field after the rebuild and restore the caret position
+                        // so the user can keep typing without any focus/caret disturbance.
+                        var $field = $('#sb-people [data-person-name="' + person.id + '"]');
+                        if ($field.length) {
+                            $field[0].focus();
+                            try { $field[0].setSelectionRange(caret, caret); } catch (e) { }
+                        }
                         renderItems();
                         renderCashPays();
                         renderResult();
@@ -1287,6 +1305,7 @@
                             .prop('hidden', !person.noCash);
                         save();
                         renderPeople();
+                        renderCashPays();
                         renderResult();
                     })
                     .on('change', '[data-person-designated]', function () {
@@ -1346,7 +1365,20 @@
                         var item = findById(state.items, $(this).data('item-amount'));
                         if (!item) return;
                         item.amount = $(this).val();
+                        // 僅更新總計結果與現金支付行總計，避免重建 #sb-items / #sb-cash-pays
+                        //（從而失去本輸入框的焦點）。recompute()/renderResult() 不會重建這兩個容器。
                         recompute();
+                        // 應付金額已隨項目金額改變，內聯更新各行現金支付總計（免失焦點）
+                        state.cashPays.forEach(function (cp) {
+                            var total = 0;
+                            for (var d in cp.notes) total += (cp.notes[d] || 0) * parseInt(d);
+                            for (var d in cp.coins) total += (cp.coins[d] || 0) * parseInt(d);
+                            var p = personById(cp.personId);
+                            var owed = (p ? owedCents()[p.id] : 0);
+                            var epay = epayTransferCents();
+                            var et = epay[p.id] || 0;
+                            $('[data-cp-total="' + cp.id + '"]').html(fmtDisplay(total) + '（已付） · 應付 ' + fmtDisplay(owed + et));
+                        });
                     })
                     .on('change', '[data-item-person]', function () {
                         var item = findById(state.items, $(this).data('item-person'));
@@ -1357,6 +1389,8 @@
                         if (this.checked && at === -1) item.people.push(personId);
                         if (!this.checked && at !== -1) item.people.splice(at, 1);
                         recompute();
+                        renderItems();
+                        renderCashPays();
                     })
                     .on('click', '[data-toggle-all]', function () {
                         var item = findById(state.items, $(this).data('toggle-all'));
@@ -1365,14 +1399,14 @@
                         item.people = (item.people || []).length === all.length ? [all[0]] : all;
                         save();
                         renderItems();
-                        renderResult();
+                        renderCashPays();
                     })
                     .on('click', '[data-remove-item]', function () {
                         var id = $(this).data('remove-item');
                         state.items = state.items.filter(function (i) { return i.id !== id; });
                         save();
                         renderItems();
-                        renderResult();
+                        renderCashPays();
                     });
 
                 // 現金支付事件
@@ -1407,7 +1441,7 @@
                         var p = personById(cp.personId);
                         var owed = (p ? owedCents()[p.id] : 0);
                         var epay = epayTransferCents();
-                        var et = epay[person.id] || 0;
+                        var et = epay[p.id] || 0;
                         $('[data-cp-total="' + cp.id + '"]').html(fmtDisplay(t) + '（已付） · 應付 ' + fmtDisplay(owed + et));
                         var row = $(this).closest('.denom-row');
                         row.find('.denom-value').html(val ? centsToDisplay(val * denom) : '');
