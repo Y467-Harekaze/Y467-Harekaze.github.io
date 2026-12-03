@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="zh-hk">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <meta name="description" content="分單結帳計算器：計算每人應付金額、電子支付轉帳、現金支付面額、找續金額及找續分配。" />
+    <meta name="keywords" content="分單,分帳,結帳,應付金額,已付金額,找續,電子支付,現金支付,代付" />
+    <meta name="author" content="Harekaze" />
+    <title>分單結帳計算器 | Harekaze</title>
+    <!-- Favicon-->
+    <link rel="icon" type="image/x-icon" href="/assets/favicon.svg" />
+    <!-- Custom Google font-->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@100;200;300;400;500;600;700;800;900&amp;display=swap"
+        rel="stylesheet" />
+    <!-- Bootstrap icons-->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css" rel="stylesheet" />
+    <!-- Bootstrap CSS-->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <!-- Core theme CSS -->
+    <link href="/css/styles.css" rel="stylesheet" />
+
+    <!-- jQuery -->
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2508788034463703"
+        crossorigin="anonymous"></script>
+
+    <style>
+        .split-bill .form-label-small {
+            font-size: 0.8rem;
+            margin-bottom: 0.15rem;
+        }
+
+        .split-bill .sb-row {
+            padding-top: 0.5rem;
+        }
+
+        .split-bill .sb-row+.sb-row {
+            border-top: 1px dashed rgba(0, 0, 0, .12);
+        }
+
+        .split-bill .sb-owe {
+            color: #b02a37;
+            font-weight: 600;
+        }
+
+        .split-bill .sb-back {
+            color: #146c43;
+            font-weight: 600;
+        }
+
+        .split-bill .sb-table thead th {
+            font-size: .85rem;
+            white-space: nowrap;
+            vertical-align: middle;
+        }
+
+        .split-bill .sb-muted {
+            font-size: .85rem;
+        }
+
+        .split-bill .sb-select-sm {
+            min-width: 6rem;
+        }
+
+        .split-bill .sb-amount-input {
+            min-width: 6rem;
+        }
+
+        .split-bill .sb-table td {
+            vertical-align: middle;
+            padding: 0.6rem 0.4rem;
+        }
+
+        .split-bill .sb-change-section {
+            background: #f8f9fa;
+            border-radius: 0.5rem;
+            padding: 0.75rem;
+            margin-top: 0.5rem;
+        }
+
+        .split-bill .sb-denom-group {
+            margin-bottom: 0.5rem;
+        }
+
+        .split-bill .sb-denom-group .form-label {
+            font-size: 0.75rem;
+            margin-bottom: 0.2rem;
+            color: #6c757d;
+        }
+
+        .split-bill .sb-badge-main {
+            font-size: 0.8rem;
+        }
+
+        .split-bill .epay-transfer-section {
+            background: #fff3cd;
+            border-radius: 0.5rem;
+            padding: 0.75rem;
+            margin-top: 0.5rem;
+        }
+
+        .split-bill .sb-note-only {
+            background: #e8f4e8;
+            border-radius: 0.3rem;
+            padding: 0.3rem 0.5rem;
+            margin-bottom: 0.2rem;
+            font-size: 0.85rem;
+        }
+
+        .split-bill .sb-coin-only {
+            background: #f0e6f6;
+            border-radius: 0.3rem;
+            padding: 0.3rem 0.5rem;
+            margin-bottom: 0.2rem;
+            font-size: 0.85rem;
+        }
+
+        .split-bill .sb-change-to-person {
+            background: #d4edda;
+            border-radius: 0.3rem;
+            padding: 0.3rem 0.5rem;
+            margin-bottom: 0.2rem;
+            font-size: 0.85rem;
+        }
+
+        .split-bill .sb-change-to-store {
+            background: #fff3cd;
+            border-radius: 0.3rem;
+            padding: 0.3rem 0.5rem;
+            margin-bottom: 0.2rem;
+            font-size: 0.85rem;
+        }
+
+        .split-bill .btn-icon {
+            padding: 0.25rem 0.4rem;
+            line-height: 1;
+        }
+
+        .split-bill .denom-row {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .split-bill .denom-row .sb-denom-input {
+            width: 3rem;
+            text-align: center;
+        }
+
+        .split-bill .denom-value {
+            min-width: 4rem;
+            text-align: right;
+            font-weight: 500;
+        }
+
+        .split-bill .sb-btn-inc {
+            padding: 0.15rem 0.4rem;
+            line-height: 1;
+            font-size: 0.9rem;
+        }
+
+        .split-bill .sb-tabs .nav-link {
+            font-size: 0.85rem;
+            border-radius: 0.5rem;
+        }
+
+        .split-bill .sb-progress .progress {
+            border-radius: 0.5rem;
+        }
+
+        @media (max-width: 576px) {
+            .split-bill .sb-select-sm {
+                min-width: 5rem;
+            }
+
+            .split-bill .sb-amount-input {
+                min-width: 5rem;
+            }
+
+            .split-bill .denom-row .sb-denom-input {
+                width: 2.5rem;
+            }
+
+            .split-bill .denom-row {
+                gap: 0.25rem;
+            }
+        }
+    </style>
+</head>
+
+<body class="d-flex flex-column h-100 bg-light">
+    <main class="flex-shrink-0">
+        <!-- Navigation-->
+        <nav class="navbar navbar-expand-lg navbar-light bg-white py-3">
+            <div class="container px-5">
+                <a class="navbar-brand" href="/index.html"><span class="fw-bolder text-primary">Harekaze</span></a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent"
+                    aria-expanded="false" aria-label="Toggle navigation"><span
+                        class="navbar-toggler-icon"></span></button>
+                <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                    <ul class="navbar-nav ms-auto mb-2 mb-lg-0 small fw-bolder">
+                        <li class="nav-item"><a class="nav-link" href="/index.html">首頁</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/blockchain_articles.html">區塊鏈文章</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/web2_articles.html">Web2文章</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/tools.html">工具</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/donate.html">捐款</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/about_us.html">關於我們</a></li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+        <!-- Page Content-->
+        <div class="container px-5 my-5">
+            <a href="/tools.html">
+                <div class="small text-muted mb-5">Back</div>
+            </a>
+
+            <div class="text-center mb-4">
+                <h1 class="display-5 fw-bolder mb-0"><span class="text-gradient d-inline">分單結帳計算器</span></h1>
+                <p class="text-muted mt-2 mb-0">計算每人應付金額、電子支付轉帳、現金支付面額及找續分配。</p>
+            </div>
+            <div class="row justify-content-center">
+                <div class="col-lg-11 col-xl-9 col-xxl-8">
+                    <div class="split-bill">
+
+                        <!-- 進度指示 -->
+                        <div class="sb-progress mb-3">
+                            <div class="d-flex justify-content-between mb-1 small text-muted">
+                                <span id="sb-progress-label">1 / 5</span>
+                                <span id="sb-progress-title">基本設定</span>
+                            </div>
+                            <div class="progress" style="height: 0.5rem;">
+                                <div class="progress-bar bg-primary" id="sb-progress-bar" role="progressbar"
+                                    style="width: 20%"></div>
+                            </div>
+                        </div>
+
+                        <!-- 分頁導航 -->
+                        <ul class="nav nav-pills sb-tabs mb-3 justify-content-center flex-wrap" id="sb-tabs"
+                            role="tablist">
+                            <li class="nav-item"><button class="nav-link active" data-page="0" type="button">設定</button>
+                            </li>
+                            <li class="nav-item"><button class="nav-link" data-page="1" type="button">參與者</button></li>
+                            <li class="nav-item"><button class="nav-link" data-page="2" type="button">項目</button></li>
+                            <li class="nav-item"><button class="nav-link" data-page="3" type="button">現金</button></li>
+                            <li class="nav-item"><button class="nav-link" data-page="4" type="button">結果</button></li>
+                        </ul>
+
+                        <form id="sb-form" autocomplete="off">
+                            <!-- Page 1: 基本設定 -->
+                            <div class="sb-page" data-page="0">
+                                <div class="card shadow border-0 rounded-4 mb-3">
+                                    <div class="card-body">
+                                        <h2 class="h6 mb-2">基本設定</h2>
+                                        <div class="row g-2 align-items-end">
+                                            <div class="col-6 col-md-3">
+                                                <label class="form-label form-label-small" for="sb-currency">貨幣</label>
+                                                <select class="form-select form-select-sm" id="sb-currency"></select>
+                                            </div>
+                                            <div class="col-6 col-md-2">
+                                                <label class="form-label form-label-small"
+                                                    for="sb-service">服務費（%）</label>
+                                                <input type="number" class="form-control form-control-sm"
+                                                    id="sb-service" min="0" max="100" step="0.1" value="0" />
+                                            </div>
+                                            <div class="col-12 col-md-4">
+                                                <label class="form-label form-label-small" for="sb-title">場合（選填）</label>
+                                                <input type="text" class="form-control form-control-sm" id="sb-title"
+                                                    placeholder="例：公司聚餐" maxlength="40" autocomplete="off" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Page 2: 參與者 -->
+                            <div class="sb-page d-none" data-page="1">
+                                <div class="card shadow border-0 rounded-4 mb-3">
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <h2 class="h6 mb-0">參與者</h2>
+                                            <button type="button" class="btn btn-sm btn-primary" id="sb-add-person">
+                                                <i class="bi bi-person-plus"></i> 加人
+                                            </button>
+                                        </div>
+                                        <p class="sb-muted text-muted mt-0 mb-2 small">
+                                            指定「主付款人」（負責付現金及找續）與「無現金者」（以電子支付轉帳給付款人）。
+                                        </p>
+                                        <div id="sb-people"></div>
+                                        <div class="sb-muted text-muted mt-2" id="sb-people-empty">
+                                            按「加人」加入參與者。
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Page 3: 消費項目 -->
+                            <div class="sb-page d-none" data-page="2">
+                                <div class="card shadow border-0 rounded-4 mb-3">
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <h2 class="h6 mb-0">消費項目</h2>
+                                            <!-- <button type="button" class="btn btn-sm btn-outline-secondary me-2"
+                                                id="sb-split-evenly">全額均攤</button> -->
+                                            <button type="button" class="btn btn-sm btn-primary" id="sb-add-item">
+                                                <i class="bi bi-plus-lg"></i> 加項目
+                                            </button>
+                                        </div>
+                                        <!-- <p class="sb-muted text-muted mt-0 mb-2 small">
+                                            記下每筆消費並勾選參與者，或用「全額均攤」把總額平均分給所有人。
+                                        </p> -->
+                                        <div id="sb-items"></div>
+                                        <div class="sb-muted text-muted mt-2" id="sb-items-empty">
+                                            按「加項目」記下消費。
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Page 4: 現金支付 -->
+                            <div class="sb-page d-none" data-page="3">
+                                <div class="card shadow border-0 rounded-4 mb-3">
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <h2 class="h6 mb-0">現金支付</h2>
+                                            <button type="button" class="btn btn-sm btn-outline-primary"
+                                                id="sb-add-cash-pay">
+                                                <i class="bi bi-plus-lg"></i> 加一筆現金支付
+                                            </button>
+                                        </div>
+                                        <p class="sb-muted text-muted mt-0 mb-2 small">
+                                            記錄主付款人（或其他現金付款人）實際支付的現金。
+                                            紙幣和硬幣分開記錄並可按「＋／－」增減；硬幣不可轉給其他人，只可留給店家（例如找續時的四捨五入）。
+                                        </p>
+                                        <div id="sb-cash-pays"></div>
+                                        <div class="sb-muted text-muted mt-2" id="sb-cash-pays-empty">
+                                            按「加一筆現金支付」記錄實際支付的現金。
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Page 5: 結果 -->
+                            <div class="sb-page d-none" data-page="4">
+                                <div class="card shadow border-0 rounded-4 mb-3">
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between align-items-center mb-3">
+                                            <h2 class="h6 mb-0">結果</h2>
+                                            <div>
+                                                <button type="button" class="btn btn-sm btn-outline-secondary me-2"
+                                                    id="sb-copy"><i class="bi bi-clipboard"></i> 複製結果</button>
+                                                <button type="button" class="btn btn-sm btn-outline-dark"
+                                                    id="sb-reset">重置</button>
+                                            </div>
+                                        </div>
+                                        <div id="sb-totals" class="sb-muted text-muted mb-3"></div>
+                                        <div class="table-responsive">
+                                            <table class="table align-middle sb-table mb-0">
+                                                <thead>
+                                                    <tr>
+                                                        <th scope="col">人</th>
+                                                        <th scope="col" class="text-end">應付金額</th>
+                                                        <th scope="col" class="text-end">電子支付轉帳</th>
+                                                        <th scope="col" class="text-end">實際支付（現金）</th>
+                                                        <th scope="col" class="text-end">找續金額</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="sb-result"></tbody>
+                                            </table>
+                                        </div>
+                                        <div id="sb-cash-detail"></div>
+                                        <div id="sb-change-dist"></div>
+                                        <div id="sb-note" class="sb-muted text-muted mt-3"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 分頁切換按鈕 -->
+                            <div class="d-flex justify-content-between mb-5">
+                                <button type="button" class="btn btn-outline-secondary" id="sb-prev">
+                                    <i class="bi bi-chevron-left"></i> 上一頁
+                                </button>
+                                <button type="button" class="btn btn-primary" id="sb-next">
+                                    下一頁 <i class="bi bi-chevron-right"></i>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+        </div>
+    </main>
+    <!-- Footer-->
+    <footer class="bg-white py-4 mt-auto">
+        <div class="container px-5">
+            <div class="row align-items-center justify-content-between flex-column flex-sm-row">
+                <div class="col-auto">
+                    <div class="small m-0">Copyright &copy; Harekaze 2026</div>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- Bootstrap JS-->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Core theme JS-->
+    <script src="/js/scripts.js"></script>
+
+    <!-- split-bill app -->
+    <script>
+        (function () {
+            'use strict';
+
+            var STORAGE_KEY = 'harekaze.split-bill.v3';
+            var sbCurrentPage = 0;
+            var state = null;
+
+            // === 貨幣及面額定義 ===
+            // 單位：以「分」為單位的整數（最小單位）
+            // denoms：可用面額（由大至小），分紙幣和硬幣
+            var CURRENCIES = {
+                HKD: {
+                    symbol: '$', decimals: 2, label: '港幣 HKD',
+                    notes: [100000, 50000, 10000, 5000, 2000, 1000],
+                    coins: [1000, 500, 200, 100, 50, 20, 10]
+                },
+                // MOP: {
+                //     symbol: 'MOP$', decimals: 2, label: '澳幣 MOP',
+                //     notes: [100000, 50000, 10000, 5000, 2000, 1000, 500, 200, 100, 50, 20, 10],
+                //     coins: [500, 200, 100, 50, 20, 10, 5, 2, 1]
+                // },
+                // TWD: {
+                //     symbol: 'NT$', decimals: 0, label: '新台幣 TWD',
+                //     notes: [2000, 1000, 500, 200, 100, 50],
+                //     coins: [20, 10, 5, 1]
+                // },
+                // CNY: {
+                //     symbol: '¥', decimals: 2, label: '人民幣 CNY',
+                //     notes: [10000, 5000, 2000, 1000, 500, 100, 50, 10],
+                //     coins: [50, 25, 10, 5, 1]
+                // },
+                // JPY: {
+                //     symbol: 'JP¥', decimals: 0, label: '日圓 JPY',
+                //     notes: [10000, 5000, 1000],
+                //     coins: [500, 100, 50, 10, 5, 1]
+                // },
+                // KRW: {
+                //     symbol: '₩', decimals: 0, label: '韓元 KRW',
+                //     notes: [50000, 10000, 5000, 1000],
+                //     coins: [500, 100, 50, 10]
+                // },
+                // USD: {
+                //     symbol: 'US$', decimals: 2, label: '美元 USD',
+                //     notes: [10000, 5000, 2000, 1000, 500, 100, 50, 20, 10, 5],
+                //     coins: [25, 10, 5, 1]
+                // },
+                // GBP: {
+                //     symbol: '£', decimals: 2, label: '英鎊 GBP',
+                //     notes: [5000, 2000, 1000, 500, 200, 100, 50, 20, 10],
+                //     coins: [500, 200, 100, 50, 20, 10, 5, 2, 1]
+                // },
+                // EUR: {
+                //     symbol: '€', decimals: 2, label: '歐元 EUR',
+                //     notes: [20000, 10000, 5000, 2000, 1000, 500, 200, 100, 50],
+                //     coins: [20, 10, 5, 2, 1, 0.5]
+                // },
+                // SGD: {
+                //     symbol: 'S$', decimals: 2, label: '新加坡元 SGD',
+                //     notes: [100000, 10000, 5000, 2000, 1000, 500, 200, 100, 50],
+                //     coins: [20, 10, 5, 2, 1, 0.5]
+                // },
+                // THB: {
+                //     symbol: '฿', decimals: 2, label: '泰銖 THB',
+                //     notes: [100000, 50000, 10000, 5000, 2000, 1000, 500, 200, 100, 50, 20],
+                //     coins: [10, 5, 1, 0.25]
+                // }
+            };
+
+            // === 工具函數 ===
+
+            function uid() {
+                return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+            }
+
+            function cfg() {
+                return CURRENCIES[state.currency] || CURRENCIES.HKD;
+            }
+
+            function toCents(value) {
+                var num = parseFloat(value);
+                if (!isFinite(num) || num < 0) return 0;
+                return Math.round(num * Math.pow(10, cfg().decimals));
+            }
+
+            function centsToDisplay(cents) {
+                var c = cfg();
+                return (cents / Math.pow(10, c.decimals)).toLocaleString('en-US', {
+                    minimumFractionDigits: c.decimals,
+                    maximumFractionDigits: c.decimals
+                });
+            }
+
+            function fmtDisplay(amount) {
+                return cfg().symbol + centsToDisplay(amount);
+            }
+
+            function escapeHtml(value) {
+                return String(value == null ? '' : value)
+                    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+            }
+
+            function positive(value) {
+                var num = parseFloat(value);
+                return isFinite(num) && num > 0 ? num : 0;
+            }
+
+            function findById(list, id, key) {
+                key = key || 'id';
+                for (var i = 0; i < list.length; i++) {
+                    if (list[i][key] === id) return list[i];
+                }
+                return null;
+            }
+
+            function personById(id) {
+                return findById(state.people, id);
+            }
+
+            function displayName(person) {
+                return person && person.name ? person.name : '未命名';
+            }
+
+            function freshState() {
+                return {
+                    currency: 'HKD',
+                    serviceCharge: 0,
+                    title: '',
+                    people: [],
+                    items: [],
+                    cashPays: []
+                };
+            }
+
+            function load() {
+                try {
+                    var raw = localStorage.getItem(STORAGE_KEY);
+                    if (!raw) return freshState();
+                    var data = JSON.parse(raw);
+                    if (!data || !Array.isArray(data.people)) return freshState();
+                    data.items = Array.isArray(data.items) ? data.items : [];
+                    data.cashPays = Array.isArray(data.cashPays) ? data.cashPays : [];
+                    data.people.forEach(function (person) {
+                        person.id = person.id || uid();
+                        person.noCash = person.noCash || false;
+                        person.isMainPayer = person.isMainPayer || false;
+                        person.designatedPayer = person.designatedPayer || '';
+                    });
+                    data.items.forEach(function (item) {
+                        item.id = item.id || uid();
+                        item.people = Array.isArray(item.people) ? item.people : [];
+                    });
+                    data.cashPays.forEach(function (cp) {
+                        cp.id = cp.id || uid();
+                        cp.notes = cp.notes || {};
+                        cp.coins = cp.coins || {};
+                    });
+                    data.people = data.people.filter(function (p) { return p && p.id; });
+                    data.cashPays = data.cashPays.filter(function (cp) {
+                        return cp && cp.id && data.people.some(function (p) { return p.id === cp.personId; });
+                    });
+                    return data;
+                } catch (e) {
+                    return freshState();
+                }
+            }
+
+            function save() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                } catch (e) { /* ignore */ }
+            }
+
+            // === 找續計算（貪心演算法，由大至小） ===
+            // 只使用紙幣面額，因為硬幣不可轉給其他人
+            function calcChange(changeCents) {
+                var c = cfg();
+                var result = [];
+                var remaining = Math.max(0, changeCents);
+                for (var i = 0; i < c.notes.length && remaining > 0; i++) {
+                    var d = c.notes[i];
+                    var count = Math.floor(remaining / d);
+                    if (count > 0) {
+                        result.push({ denom: d, count: count, total: d * count });
+                        remaining -= d * count;
+                    }
+                }
+                if (remaining > 0) {
+                    // 無法完全找開，用硬幣補（但硬幣不可轉給其他人，只能留給店家）
+                    result.push({ denom: c.coins[0] || c.coins[c.coins.length - 1], count: remaining, total: remaining, isCoin: true });
+                }
+                return result;
+            }
+
+            // === 計算邏輯 ===
+
+            function serviceRate() {
+                return positive(state.serviceCharge) / 100;
+            }
+
+            function itemCents(item) {
+                return Math.round(positive(item.amount) * Math.pow(10, cfg().decimals) * (1 + serviceRate()));
+            }
+
+            // 每人應付金額
+            function owedCents() {
+                var owed = {};
+                state.people.forEach(function (p) { owed[p.id] = 0; });
+                state.items.forEach(function (item) {
+                    var ids = (item.people || []).filter(function (id) { return owed[id] !== undefined; });
+                    if (!ids.length) return;
+                    var total = itemCents(item);
+                    var base = Math.floor(total / ids.length);
+                    var residual = total - base * ids.length;
+                    ids.forEach(function (id) {
+                        owed[id] += base + (residual > 0 ? 1 : 0);
+                        if (residual > 0) residual -= 1;
+                    });
+                });
+                return owed;
+            }
+
+            // 每人電子支付「轉出」的金額（無現金者轉出自己應給代付者的錢）
+            function epaySentCents() {
+                var sent = {};
+                state.people.forEach(function (p) { sent[p.id] = 0; });
+                state.people.forEach(function (p) {
+                    if (p.noCash) sent[p.id] = owedCents()[p.id] || 0;
+                });
+                return sent;
+            }
+
+            // 每人電子支付「收到」的金額（代付者收到無現金者的轉帳）
+            function epayReceivedCents() {
+                var received = {};
+                state.people.forEach(function (p) { received[p.id] = 0; });
+                state.people.forEach(function (p) {
+                    if (p.noCash) {
+                        var to = personById(p.designatedPayer);
+                        if (to && to.id !== p.id) received[to.id] += (owedCents()[p.id] || 0);
+                    }
+                });
+                return received;
+            }
+
+            // 每人電子支付轉帳顯示用：無現金者欄位=其轉出金額，代付者欄位=其收到金額
+            function epayTransferCents() {
+                var transfers = {};
+                state.people.forEach(function (p) { transfers[p.id] = 0; });
+                state.people.forEach(function (p) {
+                    if (p.noCash) {
+                        transfers[p.id] = (owedCents()[p.id] || 0);
+                        var to = personById(p.designatedPayer);
+                        if (to && to.id !== p.id) transfers[to.id] += (owedCents()[p.id] || 0);
+                    }
+                });
+                return transfers;
+            }
+
+            // 每人實際支付的現金金額
+            function cashPaidCents() {
+                var paid = {};
+                state.people.forEach(function (p) { paid[p.id] = 0; });
+                state.cashPays.forEach(function (cp) {
+                    if (paid[cp.personId] === undefined) return;
+                    var total = 0;
+                    for (var d in cp.notes) { total += (cp.notes[d] || 0) * parseInt(d); }
+                    for (var d in cp.coins) { total += (cp.coins[d] || 0) * parseInt(d); }
+                    paid[cp.personId] += total;
+                });
+                return paid;
+            }
+
+            // 總消費金額
+            function totals() {
+                var itemsSum = 0;
+                state.items.forEach(function (item) {
+                    itemsSum += Math.round(positive(item.amount) * Math.pow(10, cfg().decimals));
+                });
+                var grand = 0;
+                state.items.forEach(function (item) { grand += itemCents(item); });
+                var cashSum = 0;
+                state.cashPays.forEach(function (cp) {
+                    for (var d in cp.notes) { cashSum += (cp.notes[d] || 0) * parseInt(d); }
+                    for (var d in cp.coins) { cashSum += (cp.coins[d] || 0) * parseInt(d); }
+                });
+                return { itemsSum: itemsSum, serviceSum: grand - itemsSum, grand: grand, cashSum: cashSum };
+            }
+
+            // === 渲染 ===
+
+            function optionList(values, selected) {
+                return values.map(function (value) {
+                    return '<option value="' + escapeHtml(value) + '"' +
+                        (value === selected ? ' selected' : '') + '>' + escapeHtml(value) + '</option>';
+                }).join('');
+            }
+
+            function personOptions(selectedId) {
+                return state.people.filter(function (person) { return !person.noCash; }).map(function (person) {
+                    return '<option value="' + escapeHtml(person.id) + '"' +
+                        (person.id === selectedId ? ' selected' : '') + '>' +
+                        escapeHtml(displayName(person)) + '</option>';
+                }).join('');
+            }
+
+            function renderCurrency() {
+                $('#sb-currency').html(Object.keys(CURRENCIES).map(function (code) {
+                    return '<option value="' + code + '"' + (code === state.currency ? ' selected' : '') + '>' +
+                        escapeHtml(CURRENCIES[code].label) + '</option>';
+                }).join(''));
+            }
+
+            function renderPeople() {
+                $('#sb-people-empty').toggle(state.people.length === 0);
+                var html = '';
+                state.people.forEach(function (person, index) {
+                    var mainBadge = person.isMainPayer ? ' <span class="badge sb-badge-main bg-primary">主付款人</span>' : '';
+                    var noCashBadge = person.noCash ? ' <span class="badge sb-badge-main bg-warning">無現金</span>' : '';
+                    html += '<div class="sb-row d-flex flex-wrap align-items-end gap-2 py-2">' +
+                        '<div class="flex-grow-1">' +
+                        '<label class="form-label form-label-small">姓名 / 代號</label>' +
+                        '<input type="text" class="form-control form-control-sm" data-person-name="' + person.id +
+                        '" autocomplete="off" value="' + escapeHtml(person.name) +
+                        '" placeholder="參與者 ' + (index + 1) + '" maxlength="20" />' +
+                        '</div>' +
+                        '<div class="sb-select-sm">' +
+                        '<label class="form-label form-label-small">無現金</label>' +
+                        '<div class="form-check form-switch mt-1">' +
+                        '<input class="form-check-input" type="checkbox" data-person-nocash="' + person.id + '"' +
+                        (person.noCash ? ' checked' : '') + ' />' +
+                        '</div>' +
+                        '</div>' +
+                        '<div class="sb-select-sm">' +
+                        '<label class="form-label form-label-small">主付款人</label>' +
+                        '<div class="form-check form-switch mt-1">' +
+                        '<input class="form-check-input" type="checkbox" data-person-main="' + person.id + '"' +
+                        (person.isMainPayer ? ' checked' : '') + ' />' +
+                        '</div>' +
+                        '</div>' +
+                        '<button type="button" class="btn btn-sm btn-outline-danger sb-icon-btn" ' +
+                        'data-remove-person="' + person.id + '" title="移除"><i class="bi bi-trash"></i></button>' +
+                        '</div>' +
+                        '<div class="d-flex align-items-center small mb-2">' +
+                        escapeHtml(displayName(person)) + noCashBadge + mainBadge +
+                        '</div>';
+                    // 無現金者指定由誰代付現金（預設為主付款人／代表）
+                    var payerOptions = state.people.map(function (p) {
+                        if (p.id === person.id) return ''; // 自己不列為代付對象
+                        var sel = (p.id === person.designatedPayer) ? ' selected' : '';
+                        var lbl = displayName(p);
+                        if (p.isMainPayer) lbl += '（代表）';
+                        if (p.noCash) lbl += '（無現金）';
+                        return '<option value="' + escapeHtml(p.id) + '"' + sel + '>' + escapeHtml(lbl) + '</option>';
+                    }).join('');
+                    if (person.noCash) {
+                        html += '<div class="d-flex align-items-center gap-2 sb-designated" ' +
+                            (person.noCash ? '' : 'style="display:none;"') + ' data-person-designated-wrap="' + person.id + '">' +
+                            '<span class="small text-muted">無現金，由</span>' +
+                            '<select class="form-select form-select-sm" data-person-designated="' + person.id + '">' +
+                            payerOptions + '</select>' +
+                            '<span class="small text-muted">代付現金（代付者需有現金）</span>' +
+                            '</div>';
+                    }
+                });
+                $('#sb-people').html(html);
+            }
+
+            function renderItems() {
+                $('#sb-items-empty').toggle(state.items.length === 0);
+                if (!state.people.length) {
+                    $('#sb-items').html('<div class="sb-muted text-muted">請先在上方加入參與者。</div>');
+                    return;
+                }
+                var html = '';
+                state.items.forEach(function (item) {
+                    var chips = state.people.map(function (person) {
+                        var checked = (item.people || []).indexOf(person.id) !== -1 ? ' checked' : '';
+                        return '<label class="form-check form-check-inline"><input class="form-check-input" type="checkbox" ' +
+                            'data-item-person="' + item.id + '" value="' + person.id + '"' + checked +
+                            ' /> <span class="small">' + escapeHtml(displayName(person)) + '</span></label>';
+                    }).join('');
+                    html += '<div class="sb-row d-flex flex-wrap align-items-end gap-2 py-2">' +
+                        '<div class="flex-grow-1">' +
+                        '<label class="form-label form-label-small">項目</label>' +
+                        '<input type="text" class="form-control form-control-sm" data-item-name="' + item.id +
+                        '" autocomplete="off" value="' + escapeHtml(item.name) +
+                        '" placeholder="例：凍檸茶" maxlength="40" />' +
+                        '</div>' +
+                        '<div>' +
+                        '<label class="form-label form-label-small">' + escapeHtml(cfg().label) + ' 金額</label>' +
+                        '<input type="number" class="form-control form-control-sm sb-amount-input" data-item-amount="' + item.id +
+                        '" min="0" step="0.01" value="' + escapeHtml(item.amount) +
+                        '" placeholder="0" />' +
+                        '</div>' +
+                        '<button type="button" class="btn btn-sm btn-outline-secondary sb-icon-btn" data-toggle-all="' + item.id +
+                        '" title="全部人分攤／只留第一個人"><i class="bi bi-people"></i> 全部人分攤/只留第一個人</button>' +
+                        '<button type="button" class="btn btn-sm btn-outline-danger sb-icon-btn" data-remove-item="' + item.id +
+                        '" title="移除"><i class="bi bi-trash"></i></button>' +
+                        '<div class="w-100">' + chips + '</div>' +
+                        '</div>';
+                });
+                $('#sb-items').html(html);
+            }
+
+            function renderCashPays() {
+                $('#sb-cash-pays-empty').toggle(state.cashPays.length === 0);
+                if (!state.people.length) {
+                    $('#sb-cash-pays').html('<div class="sb-muted text-muted">請先在上方加入參與者。</div>');
+                    return;
+                }
+                var c = cfg();
+                var html = '';
+                state.cashPays.forEach(function (cp) {
+                    var person = personById(cp.personId) || state.people[0];
+                    // 紙幣面額行
+                    var noteRows = '';
+                    c.notes.forEach(function (d) {
+                        var count = cp.notes[d] || 0;
+                        var total = count * d;
+                        noteRows += '<div class="denom-row">' +
+                            '<label class="form-label mb-0 small">' + centsToDisplay(d) + '</label>' +
+                            '<button type="button" class="btn btn-outline-secondary sb-btn-inc" data-cp="' + cp.id +
+                            '" data-type="note" data-denom="' + d + '" data-step="-1" title="減一">' +
+                            '<i class="bi bi-dash"></i></button>' +
+                            '<input type="number" class="form-control form-control-sm sb-denom-input" data-cp-denom="' + cp.id +
+                            '" data-type="note" data-denom="' + d + '" min="0" max="99" value="' + count + '" />' +
+                            '<button type="button" class="btn btn-outline-secondary sb-btn-inc" data-cp="' + cp.id +
+                            '" data-type="note" data-denom="' + d + '" data-step="1" title="加一">' +
+                            '<i class="bi bi-plus"></i></button>' +
+                            '<span class="denom-value small text-muted">' +
+                            (count ? centsToDisplay(total) : '') + '</span>' +
+                            '</div>';
+                    });
+                    // 硬幣面額行
+                    var coinRows = '';
+                    c.coins.forEach(function (d) {
+                        var count = cp.coins[d] || 0;
+                        var total = count * d;
+                        coinRows += '<div class="denom-row">' +
+                            '<label class="form-label mb-0 small">' + centsToDisplay(d) + '</label>' +
+                            '<button type="button" class="btn btn-outline-secondary sb-btn-inc" data-cp="' + cp.id +
+                            '" data-type="coin" data-denom="' + d + '" data-step="-1" title="減一">' +
+                            '<i class="bi bi-dash"></i></button>' +
+                            '<input type="number" class="form-control form-control-sm sb-denom-input" data-cp-denom="' + cp.id +
+                            '" data-type="coin" data-denom="' + d + '" min="0" max="99" value="' + count + '" />' +
+                            '<button type="button" class="btn btn-outline-secondary sb-btn-inc" data-cp="' + cp.id +
+                            '" data-type="coin" data-denom="' + d + '" data-step="1" title="加一">' +
+                            '<i class="bi bi-plus"></i></button>' +
+                            '<span class="denom-value small text-muted">' +
+                            (count ? centsToDisplay(total) : '') + '</span>' +
+                            '</div>';
+                    });
+
+                    html += '<div class="sb-row">' +
+                        '<div class="d-flex flex-wrap align-items-end gap-2">' +
+                        '<div class="sb-select-sm">' +
+                        '<label class="form-label form-label-small">付款人</label>' +
+                        '<select class="form-select form-select-sm" data-cp-person="' + cp.id + '">' +
+                        personOptions(person.id) + '</select>' +
+                        '</div>' +
+                        // '<div class="d-flex align-items-center gap-1">紙幣:</div>' +
+                        '<button type="button" class="btn btn-sm btn-outline-danger sb-icon-btn" data-remove-cp="' + cp.id +
+                        '" title="移除"><i class="bi bi-trash"></i></button>' +
+                        '</div>' +
+                        '<div class="row mt-1">' +
+                        '<div class="col-md-6">' +
+                        '<div class="sb-denom-group"><label>紙幣</label>' + noteRows + '</div>' +
+                        '</div>' +
+                        '<div class="col-md-6">' +
+                        '<div class="sb-denom-group"><label>硬幣 <span class="text-muted small">(不可轉給他人)</span></label>' + coinRows + '</div>' +
+                        '</div>' +
+                        '</div>' +
+                        '<div class="text-end small fw-bold" data-cp-total="' + cp.id + '">' +
+                        (function () {
+                            var t = 0;
+                            for (var d in cp.notes) t += (cp.notes[d] || 0) * parseInt(d);
+                            for (var d in cp.coins) t += (cp.coins[d] || 0) * parseInt(d);
+                            var p = personById(cp.personId);
+                            var owed = (p ? owedCents()[p.id] : 0);
+                            var epay = epayTransferCents();
+                            var et = epay[person.id] || 0;
+                            return fmtDisplay(t) + '（已付） · 應付 ' + fmtDisplay(owed + et);
+                        })() +
+                        '</div>' +
+                        '</div>';
+                });
+                $('#sb-cash-pays').html(html);
+            }
+
+            function renderResult() {
+                var owed = owedCents();
+                var epay = epayTransferCents();
+                var cashPaid = cashPaidCents();
+                var t = totals();
+                var mainPayer = null;
+                state.people.forEach(function (p) { if (p.isMainPayer) mainPayer = p; });
+
+                // 總計資訊
+                var html = '';
+                if (state.items.length) {
+                    html += '消費合計 ' + fmtDisplay(t.itemsSum);
+                    if (serviceRate() > 0) {
+                        html += ' · 服務費 ' + parseFloat(escapeHtml(state.serviceCharge)) + '%＝' + fmtDisplay(t.serviceSum);
+                    }
+                    html += ' · 連服務費總計 ' + fmtDisplay(t.grand);
+                }
+                if (state.cashPays.length) {
+                    html += ' · 實際支付現金 ' + fmtDisplay(t.cashSum);
+                }
+                // 驗證：需有代表（主付款人）；現金支付時至少一人有現金
+                var hasCash = state.people.some(function (p) { return !p.noCash; });
+                if (!mainPayer) {
+                    html += '<div class="alert alert-warning py-2 mb-2 small mt-2">尚未指定主付款人（代表），請在參與者中選出。</div>';
+                }
+                if (state.cashPays.length && !hasCash) {
+                    html += '<div class="alert alert-danger py-2 mb-2 small mt-2">進行現金支付時，至少需有一人有現金（代表或代付者需有現金）。請調整「無現金」設定。</div>';
+                }
+                $('#sb-totals').html(html || '尚未輸入消費項目。');
+
+                // 結果表格
+                var rows = '';
+                state.people.forEach(function (person) {
+                    var o = owed[person.id] || 0;
+                    var et = epay[person.id] || 0; // 此人轉出的電子支付金額（正數＝此人用電子支付付的；主付款人＝收到的轉帳）
+                    var cp = cashPaid[person.id] || 0; // 此人實際支付的現金
+                    // 找續金額：正數＝應找回，負數＝需補付。
+                    // 無現金者把 et 當作其電子支付貢獻（加）；主付款人收到的轉帳只是代為代付（減），
+                    // 因為這筆錢最終要交給店家，不是主付款人自己的找續。
+                    // 找續：此人實際付出（現金 + 轉出電子支付）- 收到（代付收到的轉帳）- 應付。
+                    // 與代表是否為代付者無關，公式通用。
+                    var change = cp + epaySentCents()[person.id] - epayReceivedCents()[person.id] - o;
+
+                    var cls = 'text-muted';
+                    var changeLabel = fmtDisplay(0) + '（清帳）';
+                    if (change > 0) {
+                        cls = 'sb-back';
+                        changeLabel = '找續 ' + fmtDisplay(change);
+                    } else if (change < 0) {
+                        cls = 'sb-owe';
+                        changeLabel = '需補付 ' + fmtDisplay(-change);
+                    }
+
+                    // 徽章
+                    var badge = '';
+                    if (person.isMainPayer) {
+                        badge += ' <span class="badge bg-primary">主付款人</span>';
+                    }
+                    if (person.noCash) {
+                        badge += ' <span class="badge bg-warning">無現金</span>';
+                    }
+
+                    // 電子支付轉帳顯示（無現金者→代付者；代付者→收到的轉帳）
+                    var epayDisplay = '';
+                    if (person.noCash) {
+                        var to = personById(person.designatedPayer);
+                        if (to && to.id !== person.id) {
+                            epayDisplay = '<span class="sb-owe">' + fmtDisplay(et) + ' → ' + escapeHtml(displayName(to)) + '</span>';
+                        }
+                    } else if (epayReceivedCents()[person.id] > 0) {
+                        epayDisplay = '<span class="sb-back">收到 ' + fmtDisplay(et) + ' 電子支付轉帳</span>';
+                    }
+
+                    rows += '<tr>' +
+                        '<td>' + escapeHtml(displayName(person)) + badge + '</td>' +
+                        '<td class="text-end">' + fmtDisplay(o) + '</td>' +
+                        '<td class="text-end">' + (epayDisplay || '—') + '</td>' +
+                        '<td class="text-end">' + fmtDisplay(cp) + '</td>' +
+                        '<td class="text-end ' + cls + '">' + changeLabel + '</td>' +
+                        '</tr>';
+                });
+                $('#sb-result').html(rows || '<tr><td colspan="5" class="text-muted">尚未加入參與者。</td></tr>');
+
+                // 現金支付詳情 + 找續（只由主付款人負責找續，提醒應給誰）
+                if (false && mainPayer && state.cashPays.length) {
+                    var detailHtml = '<div class="mt-4"><h3 class="h6 mb-3">現金支付詳情及找續</h3>';
+
+                    // 主付款人支付的總現金（含紙幣／硬幣）
+                    var paid = 0, noteBreakdown = [], coinBreakdown = [];
+                    state.cashPays.forEach(function (cp) {
+                        if (!personById(cp.personId) || personById(cp.personId).id !== mainPayer.id) return;
+                        for (var d in cp.notes) {
+                            var count = cp.notes[d] || 0;
+                            if (count > 0) {
+                                paid += count * parseInt(d);
+                                noteBreakdown.push(count + ' × ' + centsToDisplay(d) + ' ＝ ' + centsToDisplay(count * parseInt(d)));
+                            }
+                        }
+                        for (var d in cp.coins) {
+                            var count = cp.coins[d] || 0;
+                            if (count > 0) {
+                                paid += count * parseInt(d);
+                                coinBreakdown.push(count + ' × ' + centsToDisplay(d) + ' ＝ ' + centsToDisplay(count * parseInt(d)));
+                            }
+                        }
+                    });
+
+                    // 主付款人應收：自己的應付 + 無現金者轉給他的電子支付
+                    var owed = owedCents()[mainPayer.id] || 0;
+                    var ePayReceived = epayTransferCents()[mainPayer.id] || 0;
+                    var totalOwed = owed + ePayReceived;
+                    var totalChange = Math.max(0, paid - totalOwed);
+
+                    detailHtml += '<strong>' + escapeHtml(displayName(mainPayer)) + '</strong> 共支付' +
+                        '（紙幣：' + (noteBreakdown.join('，') || '無') + '）' +
+                        '，（硬幣：' + (coinBreakdown.join('，') || '無') + '）' +
+                        '，共 ' + fmtDisplay(paid) + '<br/>';
+                    detailHtml += '應收：自己 ' + fmtDisplay(owed) + ' + 電子支付收到的轉帳 ' + fmtDisplay(ePayReceived) +
+                        ' ＝ ' + fmtDisplay(totalOwed) + '<br/>';
+
+                    // 代表自己實際持有的找續：代表支付的現金 − 代表自己應付 − 代付收到的轉帳。
+                    // 代付收到的轉帳是無現金者自己的錢（已透過電子支付轉給代表），不是代表自己的找續，故減去。
+                    var repNetChange = paid - owed - ePayReceived;
+
+                    // 代表自身找續（代表多付的部分由代表自己保留；无需再轉交他人）
+                    if (repNetChange > 0) {
+                        detailHtml += '代表自身多付現金，由代表自己保留找續 ' + fmtDisplay(repNetChange) +
+                            '（代表已直接從店家找齊，無需轉交他人）<br/>';
+                    } else if (repNetChange < 0) {
+                        detailHtml += '代表少付現金，需自行補足 ' + fmtDisplay(-repNetChange) + '<br/>';
+                    } else {
+                        detailHtml += '代表自身現金已平衡，無需另外找續<br/>';
+                    }
+
+                    $('#sb-cash-detail').html(detailHtml);
+                } else {
+                    $('#sb-cash-detail').html('');
+                }
+
+                // 每人自身結帳結餘（不含主付款人；代表自身結餘已在上方提醒）。
+                // 每位有現金者已直接從店家取得自己的找續；無現金者以電子支付準額結清。
+                if (false && mainPayer && state.cashPays.length) {
+                    var distHtml = '<div id="sb-change-dist" class="mt-3"><h3 class="h6">每人自身結帳結餘</h3>';
+                    var owed2 = owedCents();
+                    var epay2 = epayTransferCents();
+
+                    state.people.forEach(function (person) {
+                        if (person.id === mainPayer.id) return;
+                        var o = owed2[person.id] || 0;
+                        var et = epay2[person.id] || 0;
+                        var cp = cashPaidCents()[person.id] || 0;
+                        var change = cp + et - o;
+
+                        if (change > 0) {
+                            distHtml += '<div class="sb-change-to-person">' +
+                                escapeHtml(displayName(person)) + ' 多付 ' + fmtDisplay(change) +
+                                '（已直接從店家取回）</div>';
+                        } else if (change < 0) {
+                            distHtml += '<div class="sb-owe">' +
+                                escapeHtml(displayName(person)) + ' 少付 ' + fmtDisplay(-change) +
+                                '（需補足）</div>';
+                        } else {
+                            distHtml += '<div class="sb-change-to-person">' +
+                                escapeHtml(displayName(person)) + ' 已結清</div>';
+                        }
+                    });
+
+                    distHtml += '</div>';
+                    $('#sb-change-dist').html(distHtml);
+                } else {
+                    $('#sb-change-dist').html('');
+                }
+
+                // 提示
+                var unassigned = state.items.filter(function (item) {
+                    return positive(item.amount) > 0 &&
+                        !(item.people || []).some(function (id) { return owedCents()[id] !== undefined; });
+                }).length;
+                var noMainPayer = !state.people.some(function (p) { return p.isMainPayer; });
+                $('#sb-note').html(
+                    (unassigned ? '<div class="sb-owe">有 ' + unassigned +
+                        ' 項消費未勾選任何攤分人，其金額未計入任何人的應付金額。</div>' : '') +
+                    (noMainPayer ? '<div class="alert alert-warning py-2 mt-2 small">尚未選出主付款人。請在參與者中勾選「主付款人」。</div>' : '')
+                );
+            }
+
+            function renderAll() {
+                renderCurrency();
+                renderPeople();
+                renderItems();
+                renderCashPays();
+                renderResult();
+            }
+
+            function recompute() {
+                save();
+                renderResult();
+            }
+
+            // === 分頁 ===
+            var PAGE_TITLES = ['基本設定', '參與者', '消費項目', '現金支付', '結果'];
+
+            function showPage(index) {
+                var total = 5;
+                var c = Math.max(0, Math.min(total - 1, index));
+                sbCurrentPage = c;
+                $('.sb-page').each(function () {
+                    var idx = parseInt($(this).data('page'));
+                    $(this).toggleClass('d-none', idx !== c);
+                });
+                $('#sb-tabs .nav-link').each(function () {
+                    $(this).toggleClass('active', parseInt($(this).data('page')) === c);
+                });
+                $('#sb-progress-label').text((c + 1) + ' / ' + total);
+                $('#sb-progress-title').text(PAGE_TITLES[c]);
+                $('#sb-progress-bar').css('width', ((c + 1) / total * 100) + '%');
+                $('#sb-prev').prop('disabled', c === 0);
+                $('#sb-next').prop('disabled', c === total - 1);
+            }
+
+            function recomputeAndFocus() {
+                renderAll();
+            }
+
+            // === 複製結果 ===
+
+            function summaryText() {
+                var owed = owedCents();
+                var epay = epayTransferCents();
+                var cashPaid = cashPaidCents();
+                var t = totals();
+                var mainPayer = null;
+                state.people.forEach(function (p) { if (p.isMainPayer) mainPayer = p; });
+                var lines = [];
+                lines.push((state.title ? state.title + ' ' : '') + '分單結果（' + cfg().label + '）');
+                if (serviceRate() > 0) lines.push('服務費 ' + state.serviceCharge + '%');
+                lines.push('消費合計 ' + fmtDisplay(t.itemsSum) + '，連服務費總計 ' + fmtDisplay(t.grand));
+                if (state.cashPays.length) lines.push('實際支付現金 ' + fmtDisplay(t.cashSum));
+                lines.push('');
+                lines.push('人 / 應付 / 電子支付轉帳 / 實際支付現金 / 找續');
+                state.people.forEach(function (person) {
+                    var o = owed[person.id] || 0;
+                    var et = epay[person.id] || 0;
+                    var cp = cashPaid[person.id] || 0;
+                    var change = cp + (person.isMainPayer ? -et : et) - o;
+                    var badge = '';
+                    if (person.isMainPayer) badge += ' [主付款人]';
+                    if (person.noCash) badge += ' [無現金]';
+                    var epayLine = '';
+                    if (person.noCash && mainPayer && person.id !== mainPayer.id) {
+                        epayLine = ' → ' + fmtDisplay(et) + ' 轉給 ' + displayName(mainPayer);
+                    } else if (person.isMainPayer && et > 0) {
+                        epayLine = '（收到 ' + fmtDisplay(et) + ' 電子轉帳）';
+                    }
+                    var changeLine = change === 0 ? '清帳' : (change > 0 ? '找續 ' + fmtDisplay(change) : '補付 ' + fmtDisplay(-change));
+                    lines.push(displayName(person) + badge + ' | ' +
+                        fmtDisplay(o) + ' | ' + epayLine + ' | ' + fmtDisplay(cp) + ' | ' + changeLine);
+                });
+                if (state.cashPays.length) {
+                    lines.push('');
+                    lines.push('現金支付詳情：');
+                    state.cashPays.forEach(function (cp) {
+                        var payer = personById(cp.personId);
+                        if (!payer) return;
+                        var t2 = 0;
+                        for (var d in cp.notes) t2 += (cp.notes[d] || 0) * parseInt(d);
+                        for (var d in cp.coins) t2 += (cp.coins[d] || 0) * parseInt(d);
+                        lines.push(displayName(payer) + ': ' + fmtDisplay(t2));
+                    });
+                }
+                lines.push('');
+                lines.push('— 用 Harekaze 分單結帳計算器');
+                return lines.join('\n');
+            }
+
+            // === 操作 ===
+
+            function addPerson() {
+                var person = { id: uid(), name: '', noCash: false, isMainPayer: false };
+                state.people.push(person);
+                save();
+                renderAll();
+            }
+
+            function addItem(sharedAll) {
+                state.items.push({
+                    id: uid(),
+                    name: '',
+                    amount: '',
+                    people: sharedAll
+                        ? state.people.map(function (p) { return p.id; })
+                        : state.people.slice(0, 1).map(function (p) { return p.id; })
+                });
+                save();
+                renderItems();
+                renderResult();
+            }
+
+            function removePerson(id) {
+                state.people = state.people.filter(function (p) { return p.id !== id; });
+                state.cashPays = state.cashPays.filter(function (cp) { return cp.personId !== id; });
+                state.items.forEach(function (item) {
+                    item.people = (item.people || []).filter(function (pid) { return pid !== id; });
+                });
+                save();
+                renderAll();
+            }
+
+            function addCashPay() {
+                var last = state.cashPays[state.cashPays.length - 1];
+                var personId = (last && last.personId) || (state.people[0] && state.people[0].id) || '';
+                state.cashPays.push({
+                    id: uid(),
+                    personId: personId,
+                    notes: {},
+                    coins: {}
+                });
+                save();
+                renderCashPays();
+            }
+
+            // === 事件綁定 ===
+
+            function bind() {
+                $('#sb-currency').on('change', function () {
+                    state.currency = $(this).val();
+                    save();
+                    renderItems();
+                    renderCashPays();
+                    renderResult();
+                });
+                $('#sb-service').on('input change', function () {
+                    state.serviceCharge = $(this).val();
+                    recompute();
+                });
+                $('#sb-title').on('input change', function () {
+                    state.title = $(this).val();
+                    save();
+                });
+
+                // 分頁切換
+                $('#sb-prev').on('click', function () { showPage(sbCurrentPage - 1); });
+                $('#sb-next').on('click', function () { showPage(sbCurrentPage + 1); });
+                $('#sb-tabs').on('click', '[data-page]', function () { showPage(parseInt($(this).data('page'))); });
+                $(document).on('keyup', function (e) {
+                    if (e.target.tagName === 'INPUT' && e.target.type === 'number') return;
+                    if (e.key === 'ArrowLeft') showPage(sbCurrentPage - 1);
+                    else if (e.key === 'ArrowRight') showPage(sbCurrentPage + 1);
+                });
+
+                // 加人
+                $('#sb-add-person').on('click', function () { addPerson(); });
+
+                // 參與者事件
+                $('#sb-people')
+                    .on('input change', '[data-person-name]', function () {
+                        var person = personById($(this).data('person-name'));
+                        if (!person) return;
+                        person.name = $(this).val();
+                        save();
+                        renderPeople();
+                        renderItems();
+                        renderCashPays();
+                        renderResult();
+                    })
+                    .on('change', '[data-person-nocash]', function () {
+                        var person = personById($(this).data('person-nocash'));
+                        if (!person) return;
+                        person.noCash = $(this).prop('checked');
+                        // 無現金時若未指定代付者，預設為代表/主付款人
+                        if (person.noCash && !person.designatedPayer) {
+                            var rep = state.people.filter(function (p) { return p.isMainPayer; })[0];
+                            if (rep && rep.id !== person.id) person.designatedPayer = rep.id;
+                        }
+                        // 隱藏無現金者的代付選單
+                        $(this).closest('.sb-row')
+                            .find('[data-person-designated-wrap="' + person.id + '"]')
+                            .toggle(person.noCash)
+                            .prop('hidden', !person.noCash);
+                        save();
+                        renderPeople();
+                        renderResult();
+                    })
+                    .on('change', '[data-person-designated]', function () {
+                        var person = personById($(this).data('person-designated'));
+                        if (!person) return;
+                        person.designatedPayer = $(this).val();
+                        save();
+                        renderResult();
+                    })
+                    .on('change', '[data-person-main]', function () {
+                        var person = personById($(this).data('person-main'));
+                        if (!person) return;
+                        // 只能有一個主付款人
+                        state.people.forEach(function (p) { p.isMainPayer = (p.id === person.id); });
+                        person.isMainPayer = true;
+                        save();
+                        renderPeople();
+                        renderResult();
+                    })
+                    .on('click', '[data-remove-person]', function () {
+                        var id = $(this).data('remove-person');
+                        var person = personById(id);
+                        if (!confirm('移除「' + displayName(person) + '」？')) return;
+                        removePerson(id);
+                    });
+
+                // 加項目
+                $('#sb-add-item').on('click', function () { addItem(false); });
+
+                // 全額均攤
+                $('#sb-split-evenly').on('click', function () {
+                    if (!state.people.length) { alert('請先加入參與者。'); return; }
+                    var total = prompt('請輸入由所有人平均分攤的總金額：');
+                    if (total === null) return;
+                    var amount = positive(total);
+                    if (!amount) { alert('請輸入有效金額。'); return; }
+                    state.items.push({
+                        id: uid(),
+                        name: '全部均攤',
+                        amount: amount,
+                        people: state.people.map(function (p) { return p.id; })
+                    });
+                    save();
+                    renderItems();
+                    renderResult();
+                });
+
+                // 消費項目事件
+                $('#sb-items')
+                    .on('input change', '[data-item-name]', function () {
+                        var item = findById(state.items, $(this).data('item-name'));
+                        if (!item) return;
+                        item.name = $(this).val();
+                        save();
+                    })
+                    .on('input change', '[data-item-amount]', function () {
+                        var item = findById(state.items, $(this).data('item-amount'));
+                        if (!item) return;
+                        item.amount = $(this).val();
+                        recompute();
+                    })
+                    .on('change', '[data-item-person]', function () {
+                        var item = findById(state.items, $(this).data('item-person'));
+                        if (!item) return;
+                        var personId = $(this).val();
+                        item.people = item.people || [];
+                        var at = item.people.indexOf(personId);
+                        if (this.checked && at === -1) item.people.push(personId);
+                        if (!this.checked && at !== -1) item.people.splice(at, 1);
+                        recompute();
+                    })
+                    .on('click', '[data-toggle-all]', function () {
+                        var item = findById(state.items, $(this).data('toggle-all'));
+                        if (!item || !state.people.length) return;
+                        var all = state.people.map(function (p) { return p.id; });
+                        item.people = (item.people || []).length === all.length ? [all[0]] : all;
+                        save();
+                        renderItems();
+                        renderResult();
+                    })
+                    .on('click', '[data-remove-item]', function () {
+                        var id = $(this).data('remove-item');
+                        state.items = state.items.filter(function (i) { return i.id !== id; });
+                        save();
+                        renderItems();
+                        renderResult();
+                    });
+
+                // 現金支付事件
+                $('#sb-add-cash-pay').on('click', function () { addCashPay(); });
+
+                $('#sb-cash-pays')
+                    .on('change', '[data-cp-person]', function () {
+                        var cp = findById(state.cashPays, $(this).data('cp-person'));
+                        if (!cp) return;
+                        cp.personId = $(this).val();
+                        save();
+                        renderCashPays();
+                        renderResult();
+                    })
+                    .on('input', '[data-cp-denom]', function () {
+                        var cp = findById(state.cashPays, $(this).data('cp-denom'));
+                        if (!cp) return;
+                        var type = $(this).data('type');
+                        var denom = parseInt($(this).data('denom'));
+                        var val = parseInt($(this).val()) || 0;
+                        if (type === 'note') {
+                            cp.notes[denom] = val;
+                        } else {
+                            cp.coins[denom] = val;
+                        }
+                        save();
+                        // 僅更新總計與小計，避免失去輸入焦點
+                        var t = 0;
+                        for (var d in cp.notes) t += (cp.notes[d] || 0) * parseInt(d);
+                        for (var d in cp.coins) t += (cp.coins[d] || 0) * parseInt(d);
+
+                        var p = personById(cp.personId);
+                        var owed = (p ? owedCents()[p.id] : 0);
+                        var epay = epayTransferCents();
+                        var et = epay[person.id] || 0;
+                        $('[data-cp-total="' + cp.id + '"]').html(fmtDisplay(t) + '（已付） · 應付 ' + fmtDisplay(owed + et));
+                        var row = $(this).closest('.denom-row');
+                        row.find('.denom-value').html(val ? centsToDisplay(val * denom) : '');
+                        renderResult();
+                    })
+                    .on('click', '.sb-btn-inc', function () {
+                        var cp = findById(state.cashPays, $(this).data('cp'));
+                        if (!cp) return;
+                        var type = $(this).data('type');
+                        var denom = parseInt($(this).data('denom'));
+                        var step = parseInt($(this).data('step')) || 1;
+                        var val = parseInt($(this).closest('.denom-row').find('.sb-denom-input').val()) || 0;
+                        var nv = Math.max(0, val + step);
+                        if (type === 'note') {
+                            cp.notes[denom] = nv;
+                        } else {
+                            cp.coins[denom] = nv;
+                        }
+                        save();
+                        // 更新本行：輸入框、小計、總計，保持焦點在本輸入框
+                        var row = $(this).closest('.denom-row');
+                        row.find('.sb-denom-input').val(nv);
+                        row.find('.denom-value').html(nv ? centsToDisplay(nv * denom) : '');
+                        var total = 0;
+                        for (var d in cp.notes) total += (cp.notes[d] || 0) * parseInt(d);
+                        for (var d in cp.coins) total += (cp.coins[d] || 0) * parseInt(d);
+
+                        var p = personById(cp.personId);
+                        var owed = (p ? owedCents()[p.id] : 0);
+                        var epay = epayTransferCents();
+                        var et = epay[p.id] || 0;
+                        $('[data-cp-total="' + cp.id + '"]').html(fmtDisplay(total) + '（已付） · 應付 ' + fmtDisplay(owed + et));
+                        renderResult();
+                        row.find('.sb-denom-input').focus();
+                    })
+                    .on('click', '[data-remove-cp]', function () {
+                        var id = $(this).data('remove-cp');
+                        state.cashPays = state.cashPays.filter(function (cp) { return cp.id !== id; });
+                        save();
+                        renderCashPays();
+                        renderResult();
+                    });
+
+                // 複製
+                $('#sb-copy').on('click', function () {
+                    var text = summaryText();
+                    var $btn = $(this), original = $btn.html();
+                    var done = function () {
+                        $btn.html('<i class="bi bi-check-lg"></i> 已複製');
+                        setTimeout(function () { $btn.html(original); }, 1500);
+                    };
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(text).then(done, function () {
+                            window.prompt('複製以下文字：', text);
+                        });
+                    } else {
+                        window.prompt('複製以下文字：', text);
+                    }
+                });
+
+                // 重置
+                $('#sb-reset').on('click', function () {
+                    if (!confirm('確定清空所有資料？')) return;
+                    try { localStorage.removeItem(STORAGE_KEY); } catch (e) { }
+                    state = freshState();
+                    addPerson();
+                    addPerson();
+                    addItem(false);
+                    $('#sb-service').val(0);
+                    $('#sb-title').val('');
+                });
+            }
+
+            // === 初始化 ===
+
+            $(function () {
+                state = load();
+                $('#sb-service').val(positive(state.serviceCharge) || 0);
+                $('#sb-title').val(state.title || '');
+                bind();
+                if (!state.people.length) {
+                    addPerson();
+                    addPerson();
+                    addItem(false);
+                } else {
+                    renderAll();
+                }
+                showPage(0);
+            });
+        })();
+    </script>
+</body>
+
+</html>
