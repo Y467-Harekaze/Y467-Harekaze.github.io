@@ -593,7 +593,31 @@
                 }
             }
 
+            // 確保無現金者的代付者有效且唯一：
+            // 若目前代付者不存在 / 已為無現金 / 就是本人，則自動改選「主付款人（有現金）」。
+            // 若無主付款人，則改選第一位有現金者。
+            // 若全體皆為無現金（無現金者可代付），則保留原設定，不做更動。
+            function ensureValidDesignatedPayer() {
+                state.people.forEach(function (person) {
+                    if (!person.noCash) return; // 無現金者才需代付者
+                    var to = personById(person.designatedPayer);
+                    var isMain = state.people.filter(function (p) { return p.isMainPayer; })[0];
+                    // 保留有效的既有選擇：代付者存在、有現金、非本人，且為主付款人（或主付款人也無現金時任選有現金者）
+                    if (person.designatedPayer && to && !to.noCash && to.id !== person.id &&
+                        (!isMain || isMain.noCash)) return;
+                    // 需要重新選定（尚未選 / 代付者不存在 / 代付者已為無現金 / 代付者即本人）
+                    var candidates = state.people.filter(function (p) {
+                        return p.id !== person.id && !p.noCash;
+                    });
+                    if (isMain && !isMain.noCash && candidates[0].id !== isMain.id) {
+                        candidates.unshift(isMain); // 優先主付款人
+                    }
+                    person.designatedPayer = candidates.length ? candidates[0].id : '';
+                });
+            }
+
             function save() {
+                ensureValidDesignatedPayer(); // 每次存檔前確保無現金者的代付者皆為目前有效之唯一選項
                 try {
                     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
                 } catch (e) { /* ignore */ }
@@ -1260,8 +1284,8 @@
                 $('#sb-tabs').on('click', '[data-page]', function () { showPage(parseInt($(this).data('page'))); });
                 $(document).on('keyup', function (e) {
                     if (e.target.tagName === 'INPUT' && e.target.type === 'number') return;
-                    if (e.key === 'ArrowLeft') showPage(sbCurrentPage - 1);
-                    else if (e.key === 'ArrowRight') showPage(sbCurrentPage + 1);
+                    // if (e.key === 'ArrowLeft') showPage(sbCurrentPage - 1);
+                    // else if (e.key === 'ArrowRight') showPage(sbCurrentPage + 1);
                 });
 
                 // 加人
@@ -1269,7 +1293,9 @@
 
                 // 參與者事件
                 $('#sb-people')
-                    .on('input change', '[data-person-name]', function () {
+                    .on('input', '[data-person-name]', function () {
+                        // 只在輸入時（每次按鍵）重渲染，避免在「姓名 / 代號」欄位失去焦點時
+                        //（change / blur 事件）觸發重建而導致焦點跳走，影響連續輸入。
                         var person = personById($(this).data('person-name'));
                         if (!person) return;
                         var name = $(this).val();
@@ -1293,17 +1319,11 @@
                             $field[0].focus();
                             try { $field[0].setSelectionRange(caret, caret); } catch (e) { }
                         }
-                        renderAll();
                     })
                     .on('change', '[data-person-nocash]', function () {
                         var person = personById($(this).data('person-nocash'));
                         if (!person) return;
                         person.noCash = $(this).prop('checked');
-                        // 無現金時若未指定代付者，預設為代表/主付款人
-                        if (person.noCash && !person.designatedPayer) {
-                            var rep = state.people.filter(function (p) { return p.isMainPayer; })[0];
-                            if (rep && rep.id !== person.id) person.designatedPayer = rep.id;
-                        }
                         // 隱藏無現金者的代付選單
                         $(this).closest('.sb-row')
                             .find('[data-person-designated-wrap="' + person.id + '"]')
