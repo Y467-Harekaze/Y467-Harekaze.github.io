@@ -30,3 +30,4 @@ https://harekaze.link/tools/anti-phone-scam.html
 https://harekaze.link/tools/split-bill.html
 https://harekaze.link/donate.html
 https://harekaze.link/about_us.html
+https://harekaze.link/llms.txt

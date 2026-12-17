@@ -28,11 +28,47 @@
     <!-- Google adsense prevent ad blocking -->
     <script async src="https://fundingchoicesmessages.google.com/i/pub-2508788034463703?ers=1"></script>
     <script>(function () { function signalGooglefcPresent() { if (!window.frames['googlefcPresent']) { if (document.body) { const iframe = document.createElement('iframe'); iframe.style = 'width: 0; height: 0; border: none; z-index: -1000; left: -1000px; top: -1000px;'; iframe.style.display = 'none'; iframe.name = 'googlefcPresent'; document.body.appendChild(iframe); } else { setTimeout(signalGooglefcPresent, 0); } } } signalGooglefcPresent(); })();</script>
+    <link rel="canonical" href="https://harekaze.link/essay/web2/choose_llm_by_solve_problem_time.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Harekaze" />
 
-    <meta property="og:image" content="/assets/yacht.png" />
     <meta property="og:title" content="本地 LLM 怎麼選？用「解同一題目的時間」做標準 | Harekaze" />
     <meta property="og:description"
         content="選本地 LLM 不該只問「哪個模型最聰明」，而是「同一道題，它幾秒能解完」。實測 32 個模型解同一題所花的時間，從 2.8 秒到 205 秒，看看差距從哪來、又該怎麼照這個數字挑模型。" />
+    <meta property="og:url" content="https://harekaze.link/essay/web2/choose_llm_by_solve_problem_time.html" />
+    <meta property="og:image" content="https://harekaze.link/assets/yacht.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="本地 LLM 怎麼選？用「解同一題目的時間」做標準 | Harekaze" />
+    <meta name="twitter:description"
+        content="選本地 LLM 不該只問「哪個模型最聰明」，而是「同一道題，它幾秒能解完」。實測 32 個模型解同一題所花的時間，從 2.8 秒到 205 秒，看看差距從哪來、又該怎麼照這個數字挑模型。" />
+    <meta name="twitter:image" content="https://harekaze.link/assets/yacht.png" />
+    <!-- Structured data (schema.org, JSON-LD) -->
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "本地 LLM 怎麼選？用「解同一題目的時間」做標準",
+  "description": "選本地 LLM 不該只問「哪個模型最聰明」，而是「同一道題，它幾秒能解完」。實測 32 個模型解同一題所花的時間，從 2.8 秒到 205 秒，看看差距從哪來、又該怎麼照這個數字挑模型。",
+  "inLanguage": "zh-HK",
+  "image": [
+    "https://harekaze.link/assets/yacht.png"
+  ],
+  "author": {
+    "@type": "Organization",
+    "name": "Harekaze",
+    "url": "https://harekaze.link/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Harekaze",
+    "url": "https://harekaze.link/"
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://harekaze.link/essay/web2/choose_llm_by_solve_problem_time.html"
+  }
+}
+    </script>
 </head>
 
 <body class="d-flex flex-column h-100 bg-light">
@@ -101,7 +137,7 @@
                                         <h2 class="mt-4">2. 量測方法</h2>
                                         <ul>
                                             <li><b>同一道題</b>：所有模型收到一模一樣的 prompt，答案必須完整產生結束。</li>
-                                            <li><b>同一台機器</b>：硬體、記憶體、驅動、執行時完全一致，只換模型。</li>
+                                            <li><b>同一台機器</b>：硬件、記憶體、驅動、執行時完全一致，只換模型。</li>
                                             <li><b>不計入冷啟動的時間</b>：載入模型的時間先排除，量的是穩定狀態下的回應。</li>
                                             <li><b>只有一題</b>：這是這份報表最大的侷限，見下方第 6 節。</li>
                                         </ul>
@@ -344,7 +380,7 @@
                                             </table>
                                         </div>
                                         <p>重點不在於「哪一種格式比較小」，而在於<b>那種格式在你的晶片上有沒有被最佳化過</b>。在這份資料裡，<code>mxfp4_moe</code>
-                                            幾乎穩定地比未量化版本快，但在別的硬體上結果可能相反。</p>
+                                            幾乎穩定地比未量化版本快，但在別的硬件上結果可能相反。</p>
                                         <p>值得注意的是 <code>ornith-1.5-35b-a3b</code> 是<b>反過來</b>的：<code>q8_0</code>（2.843）比
                                             <code>mxfp4_moe</code>（7.71）還快。同一個模型家族、不同格式，排名直接從第 1 掉到第
                                             10。<b>結論：不要假設量化越猛就越快，要自己量。</b>
@@ -377,7 +413,7 @@
                                         <ul>
                                             <li><b>只有 1 道題。</b>它只能反映「完成這一題」的表現，<b>完全無法</b>證明這些模型的聰明程度。不同題目、不同語言、不同長度的
                                                 prompt 都會使排名變動。</li>
-                                            <li><b>只有 1 台硬體、1 套 runtime。</b>換一顆晶片、換一個執行時或換一個版本，排名很可能重排，特別是第 4.2
+                                            <li><b>只有 1 台硬件、1 套 runtime。</b>換一顆晶片、換一個執行時或換一個版本，排名很可能重排，特別是第 4.2
                                                 節那些量化格式的勝負。</li>
                                             <li><b>沒有品質資料。</b>報表只有「多快完成」，沒有「完成得好不好」。</li>
                                             <li><b>沒有 temperature、top-p、max_tokens 等參數的控制組。</b>這些都會影響實際感受。</li>
@@ -407,7 +443,7 @@
 
                                         <h2 class="mt-4">結語</h2>
                                         <p>跑完這份報表之後，我最大的收穫是：我原先對「大模型一定慢」的假設是錯的，而對「量化越猛一定越快」的假設也是錯的。兩個直覺都被資料推翻了。</p>
-                                        <p>本地模型的行為太依賴<b>你的硬體、你的執行時、你選的權重格式、還有模型自己愛不愛講話</b>。這些都無法從模型名稱推斷，只能自己量。</p>
+                                        <p>本地模型的行為太依賴<b>你的硬件、你的執行時、你選的權重格式、還有模型自己愛不愛講話</b>。這些都無法從模型名稱推斷，只能自己量。</p>
                                         <p>下次裝新模型之前，先花半小時把「同一道題的解題時間」跑成一張表。它會告訴你哪些模型值得留在機器上，哪些只是佔空間，而且這個判斷，沒有任何一個公開榜單能給你。
                                         </p>
                                     </div>

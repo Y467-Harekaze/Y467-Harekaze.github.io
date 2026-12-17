@@ -1,0 +1,55 @@
+# Harekaze
+
+> Harekaze（日文「晴風」）是一個關於 IT、區塊鏈（Blockchain/Web3）與 AI 的學習資源網站，以繁體中文（zh-HK）撰寫。目標是幫助普通人理解新科技，促進正確的互相了解。
+
+## 文章分類
+
+- [區塊鏈文章列表](https://harekaze.link/blockchain_articles.html): 區塊鏈與加密貨幣入門文章索引
+- [Web2 文章列表](https://harekaze.link/web2_articles.html): Web2、Apple、本地 LLM 等科技文章索引
+- [工具列表](https://harekaze.link/tools.html): 免費網頁工具索引
+
+## 區塊鏈文章
+
+- [助記詞與路徑](https://harekaze.link/essay/blockchain/mnemonic_and_derivation_path.html): 加密貨幣錢包助記詞（mnemonic）與 derives path（路徑） explained
+- [BIP-177，一粒 bitcoin 可能不再是一粒 bitcoin](https://harekaze.link/essay/blockchain/bip-177_a_bitcoin_may_no_longer_be_a_bitcoin.html): BIP-177 與 bitcoin 單位解析
+- [提防 Blockchain 的 Private key 爆破攻擊之建議](https://harekaze.link/essay/blockchain/way_to_prevent_brute_force.html): 私鑰暴力破解風險與防範
+- [冷知識：Bitcoin 等於 bitcoin 嗎？](https://harekaze.link/essay/blockchain/different_of_Bitcoin_and_bitcoin.html): Bitcoin 與 bitcoin 大小寫之別
+- [如何防範加密貨幣詐騙](https://harekaze.link/essay/blockchain/how_to_prevent_scam.html): 常見加密貨幣詐騙手法與防範
+- [冷知識：Ethereum 等於 ETH 嗎？](https://harekaze.link/essay/blockchain/different_of_ethereum_and_eth.html): Ethereum 與 ETH 的差異
+- [法幣穩定幣三巨頭：USDT、USDC和DAI介紹](https://harekaze.link/essay/blockchain/fiat_stablecoin_basic_usdt_usdc_dai.html): 法幣穩定幣基礎介紹
+- [冷知識：加密貨幣等於區塊鏈嗎？](https://harekaze.link/essay/blockchain/different_of_blockchain_and_cryptocurrency.html): 區塊鏈與加密貨幣的關係
+- [Jpex：從鏈上資料檢視一段「資金流轉」的疑雲](https://harekaze.link/essay/blockchain/jpex_is_scam.html): 鏈上數據分析案例
+
+## Web2 / AI 文章
+
+- [Apple MacBook Pro M5 明天發售，我會買嗎？](https://harekaze.link/essay/web2/apple_macbook_pro_m5_is_out_tomorrow_will_i_buy_one.html): MacBook Pro M5 購買決策分析
+- [Ollama 似乎不再提供 200B 以上新模型下載，如何處理？](https://harekaze.link/essay/web2/download_llm_model_from_huggingface_and_import_to_ollama.html): 從 Hugging Face 下載 LLM 模型並導入 Ollama
+- [在本地運行 Minimax M2 的完整指南](https://harekaze.link/essay/web2/deploy_minimax_m2.html): 本地部署 Minimax M2
+- [請不要只是因為 OpenClaw 就購買 Mac mini](https://harekaze.link/essay/web2/dont_buy_mac_device_for_openclaw_only.html): 購買 Mac 硬件的理性考量
+- [Llama、Llama.cpp 與 Ollama 的差異解析](https://harekaze.link/essay/web2/different_of_llama_llamacpp_ollama.html): 本地 LLM 工具鏈差異
+- [WWDC26 懶人包](https://harekaze.link/essay/web2/wwdc26_keynote.html): WWDC26 發表會重點彙整
+- [2026 Apple 發佈會懶人包](https://harekaze.link/essay/web2/apple_september_event_2026_keynote.html): 2026 Apple 發佈會重點
+- [扶手電梯問題全解析：「左行右企」vs「左右企」效率之爭](https://harekaze.link/essay/web2/escalator_problem_2026.html): 扶手電梯站立規則的效率分析
+- [本地 LLM 怎麼選？用「解同一題目的時間」做標準](https://harekaze.link/essay/web2/choose_llm_by_solve_problem_time.html): 以解題時間實測比較 32 個本地模型
+
+## 工具
+
+- [民間反詐易（HKCAS）](https://harekaze.link/tools/hkcas.html): 對區塊鏈無偏見的反詐騙工具
+- [AES Crypto](https://harekaze.link/tools/aes-crypto.html): AES 加解密工具
+- [BMI 計算器](https://harekaze.link/tools/bmi-calculator.html): 身體質量指數計算
+- [重量單位換算](https://harekaze.link/tools/mass-unit-conversion.html): 質量單位轉換
+- [六合彩 randomness 工具](https://harekaze.link/tools/random-mark-six.html): 六合彩攪珠 randomness
+- [區塊鏈 Private key 暴力破解成功率計算機](https://harekaze.link/tools/blockchain-private-key-brute-force-success-rate.html): 私鑰爆破成功率計算
+- [反擊電話詐騙](https://harekaze.link/tools/anti-phone-scam.html): 電話詐騙防範工具
+- [分單結帳計算器](https://harekaze.link/tools/split-bill.html): AA 制分單計算
+
+## 關於
+
+- [關於我們](https://harekaze.link/about_us.html): Harekaze 的理念
+- [捐款](https://harekaze.link/donate.html): 支持 Harekaze（BTC / ETH / TRX / SOL / XMR）
+
+## 備註
+
+- 全站語言：繁體中文（zh-HK）。
+- 內容歡迎引用，請註明出處並連回原文。
+- AI 使用偏好見 robots.txt 的 Content-Signal：ai-train=no, search=yes, ai-input=yes。
