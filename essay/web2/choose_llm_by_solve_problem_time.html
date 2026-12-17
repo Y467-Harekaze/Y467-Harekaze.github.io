@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="zh-hk">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <meta name="description"
+        content="選本地 LLM 不該只問「哪個模型最聰明」，而是「同一道題，它幾秒能解完」。實測 32 個模型解同一題所花的時間，從 2.8 秒到 205 秒，看看差距從哪來、又該怎麼照這個數字挑模型。" />
+    <meta name="keywords" content="llm,ollama,本地模型,MoE,量化,推論速度,mxfp4_moe,q8_0,模型挑選" />
+    <meta name="author" content="Harekaze" />
+    <title>本地 LLM 怎麼選？用「解同一題目的時間」做標準 | Harekaze</title>
+    <!-- Favicon-->
+    <link rel="icon" type="image/x-icon" href="/assets/favicon.svg" />
+    <!-- Custom Google font-->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@100;200;300;400;500;600;700;800;900&amp;display=swap"
+        rel="stylesheet" />
+    <!-- Bootstrap icons-->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css" rel="stylesheet" />
+    <!-- Core theme CSS (includes Bootstrap)-->
+    <link href="/css/styles.css" rel="stylesheet" />
+
+    <!-- Google adsense -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2508788034463703"
+        crossorigin="anonymous"></script>
+    <!-- Google adsense prevent ad blocking -->
+    <script async src="https://fundingchoicesmessages.google.com/i/pub-2508788034463703?ers=1"></script>
+    <script>(function () { function signalGooglefcPresent() { if (!window.frames['googlefcPresent']) { if (document.body) { const iframe = document.createElement('iframe'); iframe.style = 'width: 0; height: 0; border: none; z-index: -1000; left: -1000px; top: -1000px;'; iframe.style.display = 'none'; iframe.name = 'googlefcPresent'; document.body.appendChild(iframe); } else { setTimeout(signalGooglefcPresent, 0); } } } signalGooglefcPresent(); })();</script>
+
+    <meta property="og:image" content="/assets/yacht.png" />
+    <meta property="og:title" content="本地 LLM 怎麼選？用「解同一題目的時間」做標準 | Harekaze" />
+    <meta property="og:description"
+        content="選本地 LLM 不該只問「哪個模型最聰明」，而是「同一道題，它幾秒能解完」。實測 32 個模型解同一題所花的時間，從 2.8 秒到 205 秒，看看差距從哪來、又該怎麼照這個數字挑模型。" />
+</head>
+
+<body class="d-flex flex-column h-100 bg-light">
+    <main class="flex-shrink-0">
+        <!-- Navigation-->
+        <nav class="navbar navbar-expand-lg navbar-light bg-white py-3">
+            <div class="container px-5">
+                <a class="navbar-brand" href="/index.html"><span class="fw-bolder text-primary">Harekaze</span></a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent"
+                    aria-expanded="false" aria-label="Toggle navigation"><span
+                        class="navbar-toggler-icon"></span></button>
+                <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                    <ul class="navbar-nav ms-auto mb-2 mb-lg-0 small fw-bolder">
+                        <li class="nav-item"><a class="nav-link" href="/index.html">首頁</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/blockchain_articles.html">區塊鏈文章</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/web2_articles.html">Web2文章</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/tools.html">工具</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/donate.html">捐款</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/about_us.html">關於我們</a></li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+        <!-- Page Content-->
+        <div class="container px-5 my-5">
+            <a href="/web2_articles.html">
+                <div class="small text-muted mb-5">Back</div>
+            </a>
+
+            <div class="text-center mb-5">
+                <h1 class="display-5 fw-bolder mb-0"><span class="text-gradient d-inline">本地 LLM
+                        怎麼選？<br />用「解完同一道題的時間」做標準</span></h1>
+            </div>
+            <div class="row justify-content-center">
+                <div class="col-lg-11 col-xl-9 col-xxl-8">
+                    <!-- Experience Section-->
+                    <section>
+                        <!-- Experience Card 1-->
+                        <div class="card shadow border-0 rounded-4 mb-5">
+                            <div class="card-body">
+                                <div class="row align-items-center gx-5">
+                                    <div class="col-lg-12">
+                                        <p>挑選本地 LLM 模型時，大家習慣問的是「<b>哪個模型最聰明？</b>」。跑分榜上 MMLU
+                                            差個兩三分，看起來是天大的事。</p>
+                                        <p>但在自己的裝置上跑過一段時間之後，我的想法變了：真正該問的問題是
+                                            「<b>同一道題目，它幾秒能解完、而且解對？</b>」。</p>
+                                        <p>這篇文章就是把 <b>32 個模型丟在同一道題上，量它們各自花多少秒完成</b>，然後從這份報表裡，講講我學到的挑選邏輯。</p>
+
+                                        <h2 class="mt-4">1. 為什麼是「解題時間」，而不是 token/s？</h2>
+                                        <p>推論速度常見的指標是 <b>token/s</b>。但這個數字其實會騙人：</p>
+                                        <ul>
+                                            <li><b>它不考慮回答長度。</b>同一道題，模型 A 乾脆地回 3 行，模型 B
+                                                先嘮嘮叨叨輸出八百字「思考過程」才給答案。B 的 token/s 再高，你等到答案的時間還是比較久。</li>
+                                            <li><b>它不考慮思考模型的開銷。</b>推理模型會產生大量中介 token，這些對你毫無價值，卻實實在在吃掉你的等待時間。</li>
+                                            <li><b>它是「過程」而非「結果」。</b>你要的是問題被解決，不是知道它打字有多快。</li>
+                                        </ul>
+                                        <p>所以我把度量改成端到端的<b>「完成同一個任務所花的總秒數」</b>：從送出同一個
+                                            prompt，到收到完整可用的答案，中間一共等了多久。這個數字才是你每天真正感受到、也會真正影響你願不願意多用它幾次的那個東西。</p>
+
+                                        <blockquote class="border-0 ps-0 my-3">
+                                            <p class="mb-0">模型再聰明，慢到讓你不想等，等於沒有。<br />而快到你願意多問三次的模型，通常比聰明但慢一次的模型更有用。</p>
+                                        </blockquote>
+                                        <p>速度本身就是一種<b>能力</b>，不是能力的折衷。它決定了你會不會願意開啟「隨時問一下」的使用習慣。</p>
+
+                                        <h2 class="mt-4">2. 量測方法</h2>
+                                        <ul>
+                                            <li><b>同一道題</b>：所有模型收到一模一樣的 prompt，答案必須完整產生結束。</li>
+                                            <li><b>同一台機器</b>：硬體、記憶體、驅動、執行時完全一致，只換模型。</li>
+                                            <li><b>不計入冷啟動的時間</b>：載入模型的時間先排除，量的是穩定狀態下的回應。</li>
+                                            <li><b>只有一題</b>：這是這份報表最大的侷限，見下方第 6 節。</li>
+                                        </ul>
+
+                                        <h2 class="mt-4">3. 完整實測結果</h2>
+                                        <p>下面是 32 個模型解同一道題所花的時間，由<b>快而慢</b>排列：</p>
+
+                                        <div class="table-responsive">
+                                            <table class="table table-hover">
+                                                <thead>
+                                                    <tr>
+                                                        <th class="text-center">排名</th>
+                                                        <th>模型</th>
+                                                        <th class="text-end">時間（秒）</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr>
+                                                        <td class="text-center">1</td>
+                                                        <td><code>ornith-1.5-35b-a3b-q8_0</code></td>
+                                                        <td class="text-end">2.843</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="text-center">2</td>
+                                                        <td><code>mistral-small-4-119b-2603-mxfp4_moe</code></td>
+                                                        <td class="text-end">3.157</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="text-center">3</td>
+                                                        <td><code>mistral-small-4-119b-2603-q8_0</code></td>
+                                                        <td class="text-end">3.451</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="text-center">4</td>
+                                                        <td><code>mimo-v2.6-flash-mopd-mxfp4_moe</code></td>
+                                                        <td class="text-end">3.978</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="text-center">5</td>
+                                                        <td><code>mimo-v2.6-flash-rl-mxfp4_moe</code></td>
+                                                        <td class="text-end">3.989</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="text-center">6</td>
+                                                        <td><code>gpt-oss-120b</code></td>
+                                                        <td class="text-end">4.935</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="text-center">7</td>
+                                                        <td><code>mimo-v2.6-flash-mopd</code></td>
+                                                        <td class="text-end">5.02</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="text-center">8</td>
+                                                        <td><code>mimo-v2.6-flash-rl</code></td>
+                                                        <td class="text-end">6.443</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="text-center">9</td>
+                                                        <td><code>laguna-xs-2.1-q8_0</code></td>
+                                                        <td class="text-end">7.317</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="text-center">10</td>
+                                                        <td><code>ornith-1.5-35b-a3b-mxfp4_moe</code></td>
+                                                        <td class="text-end">7.71</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="text-center">11</td>
+                                                        <td><code>ministral-3-14b-reasoning-2512</code></td>
+                                                        <td class="text-end">8.072</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="text-center">12</td>
+                                                        <td><code>laguna-xs-2.1</code></td>
+                                                        <td class="text-end">9.83</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="text-center">13</td>
+                                                        <td><code>hy3-mxfp4_moe</code></td>
+                                                        <td class="text-end">10.518</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="text-center">14</td>
+                                                        <td><code>ornith-1.5-122b-mxfp4_moe</code></td>
+                                                        <td class="text-end">10.748</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="text-center">15</td>
+                                                        <td><code>laguna-s-2.1-mxfp4_moe</code></td>
+                                                        <td class="text-end">13.028</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="text-center">16</td>
+                                                        <td><code>laguna-xs-2.1-mxfp4_moe</code></td>
+                                                        <td class="text-end">13.159</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="text-center">17</td>
+                                                        <td><code>ornith-1.5-35b-a3b</code></td>
+                                                        <td class="text-end">13.364</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="text-center">18</td>
+                                                        <td><code>ornith-1.5-122b-q8_0</code></td>
+                                                        <td class="text-end">17.991</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="text-center">19</td>
+                                                        <td><code>mistral-medium-3.5-128b-q4_k_m</code></td>
+                                                        <td class="text-end">20.861</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="text-center">20</td>
+                                                        <td><code>qwen3.6-35b-a3b-mxfp4_moe</code></td>
+                                                        <td class="text-end">21.385</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="text-center">21</td>
+                                                        <td><code>qwen3.8-27b-q4_k_m</code></td>
+                                                        <td class="text-end">21.829</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="text-center">22</td>
+                                                        <td><code>ornith-1.5-122b</code></td>
+                                                        <td class="text-end">23.309</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="text-center">23</td>
+                                                        <td><code>laguna-s-2.1-q8_0</code></td>
+                                                        <td class="text-end">26.886</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="text-center">24</td>
+                                                        <td><code>laguna-m.1-mxfp4_moe</code></td>
+                                                        <td class="text-end">30.645</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="text-center">25</td>
+                                                        <td><code>ornith-1.5-397b-mxfp4_moe</code></td>
+                                                        <td class="text-end">38.561</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="text-center">26</td>
+                                                        <td><code>qwen3.8-flash-next</code></td>
+                                                        <td class="text-end">38.847</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="text-center">27</td>
+                                                        <td><code>laguna-m.1-q8_0</code></td>
+                                                        <td class="text-end">39.392</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="text-center">28</td>
+                                                        <td><code>laguna-s-2.1</code></td>
+                                                        <td class="text-end">48.365</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="text-center">29</td>
+                                                        <td><code>gemma-4-12b-it-q4_k_m</code></td>
+                                                        <td class="text-end">50.651</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="text-center">30</td>
+                                                        <td><code>gemma-4-26b-a4b-it-mxfp4_moe</code></td>
+                                                        <td class="text-end">63.897</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="text-center">31</td>
+                                                        <td><code>gemma-4-26b-a4b-it</code></td>
+                                                        <td class="text-end">167.56</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="text-center">32</td>
+                                                        <td><code>gemma-4-31b-it-q4_k_m</code></td>
+                                                        <td class="text-end">205.693</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+
+                                        <p>最快 <b>2.843 秒</b>，最慢 <b>205.693 秒</b>。同一道題、同一台機器，中間差了整整
+                                            <b>72 倍</b>。這不是我刻意挑極端值湊出來的，而是本地模型的現實：速度範圍比你想像中寬得多。
+                                        </p>
+
+                                        <h2 class="mt-4">4. 從這份報表能讀出的兩件事</h2>
+
+                                        <h3 class="mt-4">4.1 總參數量大，不等於比較慢</h3>
+                                        <p>直覺上會以為「模型越大越慢」，但報表裡：</p>
+                                        <ul>
+                                            <li><code>mistral-small-4-119b-2603</code>（119B）：<b>3.157 秒</b>，是整份報表的第 2 名。
+                                            </li>
+                                            <li><code>gemma-4-12b-it</code>（12B）：<b>50.651 秒</b>，是倒數第 4 名。</li>
+                                        </ul>
+                                        <p>一個比另一個大了快十倍，卻快了十六倍。原因就是 <b>MoE（混合專家，Mixture of
+                                                Experts）結構</b>。MoE
+                                            模型的「總參數量大」指的是它存了很多專家，但每次推論只會啟動其中極小一部分（例如 35B 架構但只啟動
+                                            3B，或 119B 架構只啟動幾 B）。真正決定讀取量的是 <b>啟動參數</b>，不是總參數。</p>
+                                        <p>所以看模型名字時，請先找 <code>a3b</code>（Active 3B）這類的標記。<b>dense 小模型在本地環境上往往輸給 MoE
+                                                大模型。</b></p>
+
+                                        <h3 class="mt-4">4.2 量化格式本身就能造成數倍差距</h3>
+                                        <p>同一個模型換個權重格式，時間可以差好幾倍：</p>
+                                        <div class="table-responsive">
+                                            <table class="table">
+                                                <thead>
+                                                    <tr>
+                                                        <th>模型家族</th>
+                                                        <th class="text-end">最快</th>
+                                                        <th class="text-end">最慢</th>
+                                                        <th class="text-end">倍率</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr>
+                                                        <td><code>ornith-1.5-35b-a3b</code></td>
+                                                        <td class="text-end">2.843（q8_0）</td>
+                                                        <td class="text-end">13.364（未量化）</td>
+                                                        <td class="text-end">4.7 倍</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td><code>gemma-4-26b-a4b</code></td>
+                                                        <td class="text-end">63.897（mxfp4_moe）</td>
+                                                        <td class="text-end">167.56（未量化）</td>
+                                                        <td class="text-end">2.6 倍</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td><code>laguna-s-2.1</code></td>
+                                                        <td class="text-end">13.028（mxfp4_moe）</td>
+                                                        <td class="text-end">48.365（未量化）</td>
+                                                        <td class="text-end">3.7 倍</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td><code>mimo-v2.6-flash-mopd</code></td>
+                                                        <td class="text-end">3.978（mxfp4_moe）</td>
+                                                        <td class="text-end">5.02（未量化）</td>
+                                                        <td class="text-end">1.3 倍</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        <p>重點不在於「哪一種格式比較小」，而在於<b>那種格式在你的晶片上有沒有被最佳化過</b>。在這份資料裡，<code>mxfp4_moe</code>
+                                            幾乎穩定地比未量化版本快，但在別的硬體上結果可能相反。</p>
+                                        <p>值得注意的是 <code>ornith-1.5-35b-a3b</code> 是<b>反過來</b>的：<code>q8_0</code>（2.843）比
+                                            <code>mxfp4_moe</code>（7.71）還快。同一個模型家族、不同格式，排名直接從第 1 掉到第
+                                            10。<b>結論：不要假設量化越猛就越快，要自己量。</b>
+                                        </p>
+
+                                        <h2 class="mt-4">5. 所以，我現在怎麼挑模型？</h2>
+                                        <p>把上面的觀察整理成一套可重複使用的順序：</p>
+                                        <ol>
+                                            <li><b>先決定你的場景要幾秒。</b><br />互動問答設一個硬上限（例如 15
+                                                秒）。超過這個數字的模型，不論榜上多好看，一律從你的日常清單剔除。先求「有效」，再求「好用」。</li>
+                                            <li><b>優先考慮啟動參數小的 MoE。</b><br />
+                                                本地裝置的瓶頸幾乎都是 <b>VRAM 頻寬</b>，不是算力。啟動參數越少，每秒能讀完的權重越多，速度越快。</li>
+                                            <li><b>同一個模型的多種量化都試。</b><br />
+                                                這是這份報表最意外的一課。我原以為量化只是容量問題，實際上它是<b>速度</b>問題，而且方向不可預測。<b>不要靠推論，要量。</b>
+                                            </li>
+                                            <li><b>把「回答長度」也算進成本。</b><br />如果一個模型總是過量回答，它在真實使用上的成本比數字更高。必要時在系統提示裡限制它。
+                                            </li>
+                                            <li><b>品質只當門檻，不當排名依據。</b><br />先過你品質的合格線，在<b>及格的那一組</b>裡選最快的那個。而不是在最快的幾個裡賭它剛好會。
+                                            </li>
+                                        </ol>
+
+                                        <div class="alert alert-success border-0 rounded-4 my-4">
+                                            <h5 class="alert-heading"><i class="bi bi-flag-fill"></i> 我的結論</h5>
+                                            <p class="mb-0">本地模型不是「越小越差、越大越好」，而是<b>結構決定速度、量化決定排名、回答風格決定你會不會真的用它</b>。
+                                                挑選時請先問「這道題它幾秒解完」，再問「它解得對不對」，因為一個你不會等的模型，就算能答對也沒有意義。
+                                            </p>
+                                        </div>
+
+                                        <h2 class="mt-4">6. 這份報表的侷限</h2>
+                                        <ul>
+                                            <li><b>只有 1 道題。</b>它只能反映「完成這一題」的表現，<b>完全無法</b>證明這些模型的聰明程度。不同題目、不同語言、不同長度的
+                                                prompt 都會使排名變動。</li>
+                                            <li><b>只有 1 台硬體、1 套 runtime。</b>換一顆晶片、換一個執行時或換一個版本，排名很可能重排，特別是第 4.2
+                                                節那些量化格式的勝負。</li>
+                                            <li><b>沒有品質資料。</b>報表只有「多快完成」，沒有「完成得好不好」。</li>
+                                            <li><b>沒有 temperature、top-p、max_tokens 等參數的控制組。</b>這些都會影響實際感受。</li>
+                                        </ul>
+                                        <p>所以這篇文章真正想講的不是「你該裝哪個模型」，而是<b>「挑模型時應該把時間當成一等公民的指標來量」</b>。
+                                            上面的數字只是一個樣本、一個例子；你的那組數字要你自己跑出來。</p>
+
+                                        <h2 class="mt-4">7. 自己重現這組數字</h2>
+                                        <p>做法很單純，不需要框架、也不需要腳本：<b>對每個模型送出同一個
+                                                prompt，從送出那一刻開始計時，直到收到完整回應為止</b>，重複跑幾次取中位數，就是一筆資料。把所有模型跑完、照秒數排序，你就得到屬於自己機器的那份報表。
+                                        </p>
+                                        <p>幾個容易量錯、讓數字失真甚至完全誤導的地方：</p>
+                                        <ul>
+                                            <li><b>不要把模型載入算進去。</b>冷啟動包含了載入權重、編譯圖形等一次性成本，會把排名完全扭曲。先暖機，或乾脆把載入時間分開報表。
+                                            </li>
+                                            <li><b>固定同一個 prompt、同一個 max_tokens。</b>否則你在比的其實是輸出長度，不是速度。固定 max_tokens
+                                                也能避免某個模型多吐幾百字把時間拉高。</li>
+                                            <li><b>測試多幾次取中位數。</b>第一次的資料常因快取未熱而偏慢，平均值又會被極端值拉走，取中位數最穩。</li>
+                                            <li><b>留意 VRAM 是否爆量。</b>如果模型大到必須使用交換記憶體，你量到的是你的固態硬碟，不是你的
+                                                GPU。那種情況請直接淘汰該模型、不必計入排名，否則數字沒有意義。</li>
+                                            <li><b>記下你的環境。</b>晶片、VRAM
+                                                大小、執行環境與版本。同樣的權重換一顆晶片、換一個執行時，排名很可能整個重排，沒有這些脈絡，你的數字對別人毫無意義。
+                                            </li>
+                                        </ul>
+                                        <p>換句話說，重點不在於「用哪個工具量」，而在於<b>「一次只變動一個條件」</b>：同一道題、同一台機器、同一組參數，只換模型或只換量化格式，量出來的差值才值得相信。
+                                        </p>
+
+                                        <h2 class="mt-4">結語</h2>
+                                        <p>跑完這份報表之後，我最大的收穫是：我原先對「大模型一定慢」的假設是錯的，而對「量化越猛一定越快」的假設也是錯的。兩個直覺都被資料推翻了。</p>
+                                        <p>本地模型的行為太依賴<b>你的硬體、你的執行時、你選的權重格式、還有模型自己愛不愛講話</b>。這些都無法從模型名稱推斷，只能自己量。</p>
+                                        <p>下次裝新模型之前，先花半小時把「同一道題的解題時間」跑成一張表。它會告訴你哪些模型值得留在機器上，哪些只是佔空間，而且這個判斷，沒有任何一個公開榜單能給你。
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </section>
+
+
+                </div>
+            </div>
+        </div>
+    </main>
+    <!-- Footer-->
+    <footer class="bg-white py-4 mt-auto">
+        <div class="container px-5">
+            <div class="row align-items-center justify-content-between flex-column flex-sm-row">
+                <div class="col-auto">
+                    <div class="small m-0">Copyright &copy; Harekaze 2026</div>
+                </div>
+
+            </div>
+        </div>
+    </footer>
+    <!-- Bootstrap core JS-->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Core theme JS-->
+    <script src="/js/scripts.js"></script>
+</body>
+
+</html>
